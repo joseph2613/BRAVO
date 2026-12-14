@@ -1,30 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #14110f;
-  --color-paper: #221e1b;
-  --color-sand: #3a3430;
-  --color-ink: #f5f3ef;
-  --color-night: #1b1714;
-  --color-muted: #b3aaa1;
+  --color-cream: #f7f4ec;
+  --color-paper: #ffffff;
+  --color-sand: #e4dfd3;
+  --color-ink: #111111;
+  --color-night: #111111;
+  --color-muted: #6b665d;
   --color-tomato: #ffd43b;
-  --color-tomato-dark: #ffe27a;
-  --color-blush: #3a2a1a;
-  --color-coral: #ffe27a;
-  --color-amber: #ffd43b;
+  --color-tomato-dark: #111111;
+  --color-blush: #fff4c7;
+  --color-coral: #ffd43b;
+  --color-amber: #f5b800;
   --color-berry: #ffd43b;
-  --color-pink: #ff5c9a;
-  --color-orange: #ff8a3d;
-  --color-mint: #2fd6a0;
-  --color-sky: #4cc2ff;
-  --color-violet: #a184ff;
-  --color-sage: #13261a;
-  --color-moss: #8fd6a0;
+  --color-sage: #e8f1e4;
+  --color-moss: #2f6b3c;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-brand: var(--font-fraunces), ui-serif, Georgia, serif;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
-  --shadow-float: 0 16px 48px -16px rgb(0 0 0 / 0.8);
+  --shadow-card: 0 0 0 1.5px #111111, 3px 3px 0 0 #111111;
+  --shadow-float: 0 0 0 1.5px #111111, 5px 5px 0 0 #111111;
   --animate-pop: pop 0.2s ease-out;
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
@@ -42,7 +37,7 @@
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); }
 }
 
-html { background: var(--color-cream); color-scheme: dark; -webkit-tap-highlight-color: transparent; }
+html { background: var(--color-cream); -webkit-tap-highlight-color: transparent; }
 body { color: var(--color-ink); }
 ::selection { background: var(--color-blush); }
 input, textarea, select { font-size: 16px; }
@@ -60,9 +55,12 @@ input, textarea, select { font-size: 16px; }
   100% { opacity: 0; transform: scale(1); }
 }
 
-.ring-story { background: conic-gradient(from 200deg, #ffd43b, #ff8a3d, #ff5c9a, #a184ff, #4cc2ff, #ffd43b); }
-.text-gradient { color: var(--color-tomato); }
+.ring-story { background: #111111; box-shadow: inset 0 0 0 2px #ffd43b; }
+.text-gradient { color: var(--color-ink); background: linear-gradient(transparent 58%, var(--color-tomato) 58%, var(--color-tomato) 92%, transparent 92%); padding: 0 0.08em; }
 .bg-brand { background: var(--color-tomato); }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes story-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* Titres rétro : Fraunces en version "douce" (esprit années 80) */
+.font-display { font-variation-settings: "SOFT" 100, "opsz" 72; }

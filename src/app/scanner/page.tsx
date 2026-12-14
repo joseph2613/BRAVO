@@ -16,7 +16,6 @@ export default function Scanner() {
   return (
     <AppFrame title="Scanner">
       <section className="relative overflow-hidden rounded-[30px] bg-night px-6 pb-8 pt-10 text-center text-white">
-        <div className="absolute left-1/2 top-10 size-56 -translate-x-1/2 rounded-full bg-tomato/15 blur-[70px]" />
         <div className="relative mx-auto grid size-52 place-items-center">
           {["left-0 top-0 border-l-4 border-t-4 rounded-tl-3xl", "right-0 top-0 border-r-4 border-t-4 rounded-tr-3xl", "left-0 bottom-0 border-l-4 border-b-4 rounded-bl-3xl", "right-0 bottom-0 border-r-4 border-b-4 rounded-br-3xl"].map((c) => (
             <span key={c} className={`absolute size-12 border-coral ${c}`} />
@@ -41,7 +40,7 @@ export default function Scanner() {
                   {p.job_title} · {p.establishment_name}
                 </span>
               </span>
-              <span className="font-display text-sm font-bold text-tomato">Dire merci</span>
+              <span className="font-display text-sm font-bold text-ink">Dire merci</span>
             </Link>
           </li>
         ))}

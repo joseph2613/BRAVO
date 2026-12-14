@@ -27,7 +27,7 @@ export default function Moi() {
   return (
     <AppFrame>
       <Card className="p-6">
-        <span className="grid size-12 place-items-center rounded-2xl bg-blush text-tomato">
+        <span className="grid size-12 place-items-center rounded-2xl bg-blush text-ink">
           <KeyRound className="size-6" />
         </span>
         <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight">Reliez votre QR code</h1>
@@ -49,7 +49,7 @@ export default function Moi() {
           }}
         >
           <Field label="Code d'invitation" value={code} onChange={(v) => setCode(v.toUpperCase())} placeholder="AB12CD" maxLength={6} />
-          {error && <p className="rounded-2xl bg-red-500/15 px-4 py-3 text-sm text-red-300">{error}</p>}
+          {error && <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
           <Button>Relier mon profil</Button>
         </form>
       </Card>

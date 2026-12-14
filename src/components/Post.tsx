@@ -75,7 +75,7 @@ export function PostCard({ post, me, index, onComments }: { post: Post; me: Prof
                   setReported(true);
                   setMenu(false);
                 }}
-                className="flex w-full items-center gap-2 px-4 py-3 text-left text-[14px] font-semibold text-tomato hover:bg-cream"
+                className="flex w-full items-center gap-2 px-4 py-3 text-left text-[14px] font-semibold text-ink hover:bg-cream"
               >
                 <Flag className="size-4" /> {reported ? "Signalé, merci" : "Signaler"}
               </button>
@@ -97,7 +97,7 @@ export function PostCard({ post, me, index, onComments }: { post: Post; me: Prof
                 transition={{ duration: 0.2, ease: "easeOut" }}
                 className="pointer-events-none absolute inset-0 grid place-items-center"
               >
-                <Heart className="size-28 fill-pink text-pink drop-shadow-xl" />
+                <Heart className="size-28 fill-tomato text-ink drop-shadow-xl" strokeWidth={1.5} />
               </motion.span>
             )}
           </AnimatePresence>
@@ -106,19 +106,18 @@ export function PostCard({ post, me, index, onComments }: { post: Post; me: Prof
 
       {post.review && (
         <div
-          className="relative mx-3 overflow-hidden rounded-3xl p-6 text-black"
+          className="relative mx-3 overflow-hidden rounded-3xl p-6 text-white shadow-[4px_4px_0_0_#ffd43b]"
           style={{ background: colorFor(post.id) }}
           onDoubleClick={() => like(true)}
         >
-          <div className="absolute -right-10 -top-10 size-40 rounded-full bg-white/25 blur-2xl" />
           <div className="relative flex items-center justify-between">
-            <span className="rounded-full bg-black/10 px-3 py-1 font-display text-[12px] font-bold">Avis client</span>
-            <span className="rounded-full bg-black px-2.5 py-1.5">
+            <span className="rounded-full bg-tomato px-3 py-1 font-display text-[12px] font-bold text-black">Avis client</span>
+            <span className="rounded-full bg-white/10 px-2.5 py-1.5">
               <Stars value={post.review.rating} size={14} />
             </span>
           </div>
           <p className="relative mt-5 font-display text-[23px] font-extrabold leading-[1.2] tracking-tight">« {post.review.message} »</p>
-          <p className="relative mt-5 text-[13px] font-medium text-black/70">
+          <p className="relative mt-5 text-[13px] font-medium text-white/70">
             {post.review.client_name ?? "Un client"} pour <b>{post.review.employee_name}</b> · partagé avec son accord
           </p>
           <AnimatePresence>
@@ -131,7 +130,7 @@ export function PostCard({ post, me, index, onComments }: { post: Post; me: Prof
                 transition={{ duration: 0.2, ease: "easeOut" }}
                 className="pointer-events-none absolute inset-0 grid place-items-center"
               >
-                <Heart className="size-28 fill-pink text-pink drop-shadow-xl" />
+                <Heart className="size-28 fill-tomato text-ink drop-shadow-xl" strokeWidth={1.5} />
               </motion.span>
             )}
           </AnimatePresence>
@@ -153,7 +152,7 @@ export function PostCard({ post, me, index, onComments }: { post: Post; me: Prof
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="grid"
           >
-            <Heart className={cx("size-[26px]", liked ? "fill-pink text-pink" : "text-ink")} strokeWidth={2} />
+            <Heart className={cx("size-[26px]", liked ? "fill-tomato text-ink" : "text-ink")} strokeWidth={2} />
           </motion.span>
         </button>
         <button onClick={onComments} aria-label="Commenter" className="grid size-11 place-items-center rounded-full">

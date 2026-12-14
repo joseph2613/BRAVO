@@ -60,10 +60,10 @@ export default function Dashboard() {
   const hour = new Date().getHours();
   const hello = hour < 18 ? "Bonjour" : "Bonsoir";
   const actions = [
-    { label: "Ajouter", icon: UserPlus, color: "#4cc2ff", onClick: () => setAddOpen(true) },
-    { label: "QR codes", icon: QrCode, color: "#2fd6a0", onClick: () => team[0] && setQrFor(team[0]) },
-    { label: "Publier", icon: Megaphone, color: "#ff5c9a", href: "/communaute#publier" },
-    { label: "Avis", icon: Star, color: "#ffd43b", href: "#avis" },
+    { label: "Ajouter", icon: UserPlus, color: "#ffd43b", onClick: () => setAddOpen(true) },
+    { label: "QR codes", icon: QrCode, color: "#ffffff", onClick: () => team[0] && setQrFor(team[0]) },
+    { label: "Publier", icon: Megaphone, color: "#ffffff", href: "/communaute#publier" },
+    { label: "Avis", icon: Star, color: "#ffffff", href: "#avis" },
   ];
 
   return (
@@ -88,9 +88,7 @@ export default function Dashboard() {
         <div className="grid min-w-0 grid-cols-1 content-start gap-4">
           {/* ---------- Carte principale façon appli bancaire ---------- */}
           <section className="relative overflow-hidden rounded-[30px] bg-night p-5 text-white shadow-float sm:p-6">
-            <div className="absolute -right-16 -top-20 size-64 rounded-full bg-violet/30 blur-[70px]" />
-            <div className="absolute -bottom-24 -left-10 size-56 rounded-full bg-pink/25 blur-[70px]" />
-            <p className="relative font-display text-[13px] font-bold text-white/60">Pourboires distribués · {monthName()}</p>
+                        <p className="relative font-display text-[13px] font-bold text-white/60">Pourboires distribués · {monthName()}</p>
             <p className="relative mt-1.5 font-display text-[56px] font-extrabold leading-none tracking-tight">{euros(monthStats.tipsMonth)}</p>
             <p className="relative mt-2.5 flex flex-wrap items-center gap-2 text-[13px] text-white/70">
               <span className="inline-flex items-center gap-1 rounded-full bg-[#3fbf7f]/20 px-2 py-0.5 font-semibold text-[#7ee2ad]">
@@ -127,14 +125,14 @@ export default function Dashboard() {
           {/* ---------- Chiffres ---------- */}
           <section className="grid grid-cols-2 gap-3">
             <Card className="p-4">
-              <span className="grid size-9 place-items-center rounded-xl bg-pink/20 text-pink">
+              <span className="grid size-9 place-items-center rounded-xl bg-tomato text-ink ring-[1.5px] ring-ink">
                 <Heart className="size-[18px]" />
               </span>
               <p className="mt-3 font-display text-[32px] font-extrabold leading-none tracking-tight">{month.length}</p>
               <p className="mt-1 text-[13px] text-muted">interactions en {monthName()}</p>
             </Card>
             <Card className="p-4">
-              <span className="grid size-9 place-items-center rounded-xl bg-tomato/20 text-tomato">
+              <span className="grid size-9 place-items-center rounded-xl bg-cream text-ink ring-[1.5px] ring-ink">
                 <Star className="size-[18px]" />
               </span>
               <p className="mt-3 font-display text-[32px] font-extrabold leading-none tracking-tight">
@@ -149,7 +147,7 @@ export default function Dashboard() {
           <Card className="p-2">
             <div className="flex items-center justify-between px-3 pb-1 pt-3">
               <h2 className="font-display text-[18px] font-extrabold tracking-tight">Votre équipe</h2>
-              <button onClick={() => setAddOpen(true)} className="font-display text-[14px] font-bold text-tomato">
+              <button onClick={() => setAddOpen(true)} className="font-display text-[14px] font-bold text-ink">
                 + Ajouter
               </button>
             </div>
@@ -170,7 +168,7 @@ export default function Dashboard() {
                     </Link>
                     <button
                       onClick={() => setQrFor(e)}
-                      className="grid size-10 shrink-0 place-items-center rounded-xl bg-cream hover:bg-blush hover:text-tomato"
+                      className="grid size-10 shrink-0 place-items-center rounded-xl bg-cream hover:bg-blush hover:text-ink"
                       aria-label={`QR code de ${e.first_name}`}
                     >
                       <QrCode className="size-[18px]" />
@@ -190,7 +188,7 @@ export default function Dashboard() {
           <Card className="p-5">
             <h2 className="font-display text-[18px] font-extrabold tracking-tight">Pourquoi vos clients vous apprécient</h2>
             {top && top.count > 0 && (
-              <div className="mt-4 flex items-center gap-3 rounded-2xl bg-brand p-4 text-black">
+              <div className="mt-4 flex items-center gap-3 rounded-2xl bg-tomato p-4 text-black ring-[1.5px] ring-ink">
                 <Sparkles className="size-6 shrink-0" />
                 <p className="text-[14.5px] leading-snug">
                   <b className="font-display text-[16px]">{top.label}</b> revient dans {top.pct}% des retours ce mois-ci.
@@ -316,7 +314,7 @@ function AddEmployeeSheet({
               ))}
             </select>
           </label>
-          {error && <p className="rounded-2xl bg-red-500/15 px-4 py-3 text-sm text-red-300">{error}</p>}
+          {error && <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
           <Button disabled={busy || !first.trim()}>{busy ? "Création…" : "Créer son QR code"}</Button>
         </form>
       )}
@@ -347,7 +345,7 @@ function CreateEstablishment({ onDone }: { onDone: () => void }) {
       >
         <Field label="Nom de l'établissement" value={name} onChange={setName} placeholder="Maison Lumière" />
         <Field label="Ville" value={city} onChange={setCity} placeholder="Toulouse" />
-        {error && <p className="rounded-2xl bg-red-500/15 px-4 py-3 text-sm text-red-300">{error}</p>}
+        {error && <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
         <Button>Créer</Button>
       </form>
     </Card>

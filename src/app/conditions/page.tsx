@@ -38,7 +38,7 @@ export default function Conditions() {
         {RULES.map((r, i) => (
           <li key={r.t} className="rounded-3xl border border-sand/70 bg-paper p-5">
             <p className="font-display text-lg font-extrabold tracking-tight">
-              <span className="mr-2 text-tomato">{i + 1}.</span>
+              <span className="mr-2 text-ink">{i + 1}.</span>
               {r.t}
             </p>
             <p className="mt-1 text-[15px] leading-relaxed text-ink/80">{r.d}</p>

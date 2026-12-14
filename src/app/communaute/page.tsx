@@ -131,9 +131,9 @@ export default function Communaute() {
       {!user && (
         <div className="mx-4 mt-4 flex items-center gap-3 rounded-3xl bg-paper p-4 text-ink ring-1 ring-sand">
           <p className="flex-1 text-[14px] leading-snug text-white/85">
-            <b className="font-display text-white">Rejoignez Hapicy</b> pour aimer, commenter et suivre vos serveurs préférés.
+            <b className="font-display">Rejoignez Hapicy</b> pour aimer, commenter et suivre vos serveurs préférés.
           </p>
-          <Link href="/inscription?role=membre" className="rounded-2xl bg-tomato px-4 py-2.5 font-display text-sm font-bold text-black">
+          <Link href="/inscription?role=membre" className="rounded-2xl bg-tomato px-4 py-2.5 font-display text-sm font-bold text-white">
             Rejoindre
           </Link>
         </div>
@@ -213,7 +213,7 @@ function Suggestions({
                 onClick={() => onFollow(e.id)}
                 className={cx(
                   "mt-3 min-h-9 w-full rounded-xl font-display text-[13px] font-bold transition",
-                  on ? "bg-cream text-ink" : "bg-tomato text-black",
+                  on ? "bg-cream text-ink ring-1 ring-sand" : "bg-ink text-white",
                 )}
               >
                 {on ? "Suivi" : "Suivre"}
@@ -344,7 +344,7 @@ function Composer({ open, onClose, me, onPosted }: { open: boolean; onClose: () 
           ) : (
             <button
               onClick={() => input.current?.click()}
-              className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-sand text-muted hover:border-tomato hover:text-tomato"
+              className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-sand text-muted hover:border-tomato hover:text-ink"
             >
               <ImagePlus className="size-8" />
               <span className="font-semibold">Choisir une photo</span>
@@ -371,7 +371,7 @@ function Composer({ open, onClose, me, onPosted }: { open: boolean; onClose: () 
         </div>
       )}
 
-      {error && <p className="mt-3 rounded-2xl bg-red-500/15 px-4 py-3 text-sm text-red-300">{error}</p>}
+      {error && <p className="mt-3 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       <Button className="mt-4 w-full" disabled={!valid || busy} onClick={submit}>
         {busy ? "Publication…" : "Publier"}
       </Button>

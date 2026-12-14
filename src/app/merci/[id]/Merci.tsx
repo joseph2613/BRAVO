@@ -75,20 +75,20 @@ export default function Merci({ id }: { id: string }) {
 
   if (done) {
     return (
-      <div className="relative grid min-h-dvh place-items-center overflow-hidden bg-brand px-6 py-10 text-center text-black">
+      <div className="relative grid min-h-dvh place-items-center overflow-hidden bg-night px-6 py-10 text-center text-white">
         <Confetti />
         <div className="relative mx-auto grid w-full max-w-sm gap-7">
           <div className="relative mx-auto">
-            <span className="block rounded-full bg-black/10 p-1.5">
+            <span className="block rounded-full bg-tomato p-1.5">
               <Avatar name={`${emp.first_name} ${emp.last_name ?? ""}`} src={emp.photo_url} size={112} />
             </span>
-            <span className="absolute -bottom-1 -right-1 grid size-11 animate-pop place-items-center rounded-full bg-black text-tomato shadow-float">
+            <span className="absolute -bottom-1 -right-1 grid size-11 animate-pop place-items-center rounded-full bg-tomato text-black ring-2 ring-night">
               <Check className="size-6" strokeWidth={3.2} />
             </span>
           </div>
           <div>
             <h1 className="font-display text-[56px] font-extrabold leading-none tracking-tight">Merci !</h1>
-            <p className="mt-4 text-[18px] font-medium leading-snug text-black/80">
+            <p className="mt-4 text-[18px] font-medium leading-snug text-white/80">
               {emp.first_name} va recevoir votre merci
               {tipCents > 0 && (
                 <>
@@ -98,7 +98,7 @@ export default function Merci({ id }: { id: string }) {
               .
             </p>
             {tipCents > 0 && (
-              <p className="mx-auto mt-4 max-w-xs rounded-2xl bg-black/10 px-4 py-3 text-[13px] text-black/80">
+              <p className="mx-auto mt-4 max-w-xs rounded-2xl bg-white/10 px-4 py-3 text-[13px] text-white/80">
                 {demo
                   ? "Démo : aucun paiement n'est effectué."
                   : "Le paiement en ligne (Stripe) arrive bientôt : votre pourboire est enregistré, aucun montant n'a été débité."}
@@ -127,8 +127,6 @@ export default function Merci({ id }: { id: string }) {
       <div className="mx-auto max-w-md">
         {/* ---------- En-tête sombre ---------- */}
         <div className="relative isolate overflow-hidden px-6 pb-14 pt-5 text-center text-white">
-          <div className="absolute left-1/2 top-24 -z-10 size-72 -translate-x-1/2 rounded-full bg-tomato/15 blur-[80px]" />
-          <div className="absolute -right-20 top-0 -z-10 size-52 rounded-full bg-berry/40 blur-[70px]" />
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <BackButton light fallback="/" />
@@ -173,7 +171,7 @@ export default function Merci({ id }: { id: string }) {
                 </button>
               ))}
             </div>
-            <p className="mt-1 h-6 text-center font-display text-[15px] font-bold text-tomato">{MOODS[rating]}</p>
+            <p className="mt-1 h-6 text-center font-display text-[15px] font-bold text-ink">{MOODS[rating]}</p>
           </section>
 
           <section>
@@ -190,18 +188,18 @@ export default function Merci({ id }: { id: string }) {
                     className={cx(
                       "flex min-h-14 items-center gap-2.5 rounded-2xl px-3.5 text-left font-display text-[14.5px] font-bold transition active:scale-[0.97]",
                       idx === 4 && "col-span-2",
-                      on ? "text-black" : "bg-paper text-ink shadow-card",
+                      on ? "bg-ink text-white shadow-[3px_3px_0_0_#ffd43b]" : "bg-paper text-ink shadow-card",
                     )}
-                    style={on ? { background: qualityColor(q.key) } : undefined}
+                    
                   >
                     <span
-                      className={cx("grid size-8 place-items-center rounded-xl", on && "bg-black/10 text-black")}
+                      className={cx("grid size-8 place-items-center rounded-xl", on && "bg-tomato text-black")}
                       style={on ? undefined : { color: qualityColor(q.key), background: `${qualityColor(q.key)}26` }}
                     >
                       <Icon className="size-[18px]" />
                     </span>
                     {q.label}
-                    {on && <Check className="ml-auto size-4 text-black" strokeWidth={3} />}
+                    {on && <Check className="ml-auto size-4 text-ink" strokeWidth={3} />}
                   </button>
                 );
               })}
@@ -237,7 +235,7 @@ export default function Merci({ id }: { id: string }) {
                   onClick={() => setTip(t)}
                   className={cx(
                     "min-h-12 rounded-2xl font-display text-[14px] font-bold transition active:scale-95",
-                    tip === t ? "bg-tomato text-black" : "bg-cream text-ink",
+                    tip === t ? "bg-tomato text-black ring-[1.5px] ring-ink" : "bg-cream text-ink",
                   )}
                 >
                   {t === 0 ? "0 €" : t === -1 ? "Autre" : euros(t)}
@@ -276,7 +274,7 @@ export default function Merci({ id }: { id: string }) {
             )}
           </section>
 
-          {error && <p className="rounded-2xl bg-red-500/15 px-4 py-3 text-sm text-red-300">{error}</p>}
+          {error && <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
           <p className="text-center text-[12px] leading-relaxed text-muted">
             Sans inscription · Les notes ne servent jamais seules à évaluer un salarié ·{" "}
             <Link href="/conditions" className="underline">

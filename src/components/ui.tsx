@@ -50,12 +50,10 @@ export function Logo({ href = "/", light = false, size = "md" }: { href?: string
 
 /* ---------- Avatars ---------- */
 const TONES = [
-  ["#ffd43b", "#2a1f00"],
-  ["#ff5c9a", "#2e0015"],
-  ["#2fd6a0", "#00291c"],
-  ["#4cc2ff", "#00233a"],
-  ["#a184ff", "#170b3a"],
-  ["#ff8a3d", "#2e1200"],
+  ["#ffd43b", "#111111"],
+  ["#111111", "#ffd43b"],
+  ["#efe9dc", "#111111"],
+  ["#111111", "#ffffff"],
 ];
 export function Avatar({
   name,
@@ -123,11 +121,11 @@ export function Button({
       {...rest}
       className={cx(
         "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 font-display text-[15px] font-bold transition active:scale-[0.97] disabled:opacity-40",
-        variant === "primary" && "bg-tomato text-black hover:bg-tomato-dark",
-        variant === "dark" && "bg-ink text-black hover:bg-white",
-        variant === "soft" && "bg-blush text-tomato-dark hover:bg-blush/70",
+        variant === "primary" && "bg-ink text-white shadow-[3px_3px_0_0_#ffd43b] hover:bg-black",
+        variant === "dark" && "bg-ink text-white hover:bg-black",
+        variant === "soft" && "bg-blush text-ink hover:bg-blush/70",
         variant === "ghost" && "bg-paper text-ink shadow-card ring-1 ring-sand/70 hover:bg-cream",
-        variant === "white" && "bg-white text-black hover:bg-white/90",
+        variant === "white" && "bg-white text-black ring-[1.5px] ring-ink hover:bg-cream",
         className,
       )}
     >
@@ -456,7 +454,7 @@ function TopLink({ href, children }: { href: string; children: React.ReactNode }
       href={href}
       className={cx(
         "rounded-full px-3.5 py-2 font-display text-sm font-bold transition",
-        path.startsWith(href) ? "bg-ink text-black" : "text-ink/70 hover:bg-sand/60",
+        path.startsWith(href) ? "bg-ink text-white" : "text-ink/70 hover:bg-sand/60",
       )}
     >
       {children}
@@ -468,7 +466,7 @@ export function DemoBanner() {
   const { demo } = useSession();
   if (!demo) return null;
   return (
-    <div className="flex items-center justify-center gap-2 bg-paper px-4 py-1.5 text-center text-[11.5px] font-medium text-white/80">
+    <div className="flex items-center justify-center gap-2 bg-ink px-4 py-1.5 text-center text-[11.5px] font-medium text-white/80">
       <span className="size-1.5 animate-pulse rounded-full bg-coral" />
       Mode démo · données d&apos;exemple
     </div>

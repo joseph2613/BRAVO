@@ -98,7 +98,7 @@ export function AuthCard({ mode, role }: { mode: "signup" | "login"; role: Role 
                   onClick={() => setChosen(r)}
                   className={cx(
                     "flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl p-2 text-center font-display text-[12.5px] font-bold leading-tight transition",
-                    chosen === r ? "bg-ink text-black" : "bg-paper text-ink/80 shadow-card",
+                    chosen === r ? "bg-ink text-white" : "bg-paper text-ink/80 shadow-card",
                   )}
                 >
                   <I className="size-5" />
@@ -112,7 +112,7 @@ export function AuthCard({ mode, role }: { mode: "signup" | "login"; role: Role 
         {mode === "signup" && (
           <div className="rounded-3xl bg-blush/60 p-4">
             <p className="flex items-center gap-2 font-semibold">
-              <Icon className="size-4 text-tomato" /> {info.title}
+              <Icon className="size-4 text-ink" /> {info.title}
             </p>
             <ul className="mt-2 grid gap-1 text-[14px] text-ink/75">
               {info.perks.map((p) => (
@@ -125,7 +125,7 @@ export function AuthCard({ mode, role }: { mode: "signup" | "login"; role: Role 
         {demo ? (
           <div className="grid gap-3 rounded-3xl border border-dashed border-tomato/40 bg-paper p-4">
             <p className="flex items-center gap-2 text-sm font-semibold">
-              <Sparkles className="size-4 text-tomato" /> Mode démo
+              <Sparkles className="size-4 text-ink" /> Mode démo
             </p>
             <p className="text-[14px] text-muted">
               Supabase n&apos;est pas encore branché. Entrez directement dans un espace avec un compte d&apos;exemple.
@@ -157,7 +157,7 @@ export function AuthCard({ mode, role }: { mode: "signup" | "login"; role: Role 
               minLength={6}
             />
             {msg && (
-              <p className={cx("rounded-2xl px-4 py-3 text-sm", msg.ok ? "bg-sage text-moss" : "bg-red-500/15 text-red-300")}>
+              <p className={cx("rounded-2xl px-4 py-3 text-sm", msg.ok ? "bg-sage text-moss" : "bg-red-50 text-red-700")}>
                 {msg.text}
               </p>
             )}

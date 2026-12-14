@@ -169,7 +169,7 @@ export default function Profil({ id }: { id: string }) {
           </div>
         )}
         {isBoss && !isSelf && (
-          <p className="mt-4 rounded-2xl bg-blush px-3.5 py-2.5 text-[12.5px] text-tomato-dark">
+          <p className="mt-4 rounded-2xl bg-blush px-3.5 py-2.5 text-[12.5px] text-ink">
             Vue responsable : les notes sont un repère, jamais un critère seul de sanction ou de rémunération.
           </p>
         )}
@@ -178,8 +178,6 @@ export default function Profil({ id }: { id: string }) {
       {/* ---------- Pourboires (visibles par l'employé seulement) ---------- */}
       {isSelf && (
         <section className="relative mt-6 overflow-hidden rounded-[28px] bg-night p-5 text-white shadow-float">
-          <div className="absolute -right-16 -top-16 size-52 rounded-full bg-tomato/15 blur-3xl" />
-          <div className="absolute -bottom-20 left-10 size-44 rounded-full bg-berry/35 blur-3xl" />
           <div className="relative flex items-center justify-between">
             <p className="font-display text-[13px] font-bold text-white/60">Pourboires · {monthName()}</p>
             <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/80">
@@ -202,7 +200,7 @@ export default function Profil({ id }: { id: string }) {
       {/* ---------- Qualités ---------- */}
       <Card className="mt-4 p-5">
         <h2 className="flex items-center gap-2 font-display text-[17px] font-extrabold">
-          <Sparkles className="size-4 text-tomato" />
+          <Sparkles className="size-4 text-ink" />
           {isSelf ? "Ce que les clients aiment chez vous" : `Ce que les clients aiment chez ${emp.first_name}`}
         </h2>
         <div className="mt-4">
@@ -260,7 +258,7 @@ export default function Profil({ id }: { id: string }) {
                   <Photo src={p.image_url} className="size-full" />
                 ) : (
                   <div className="grid size-full place-items-center p-2.5 text-center" style={{ background: colorFor(p.id) }}>
-                    <p className="line-clamp-4 text-pretty font-display text-[12px] font-bold leading-snug text-black">
+                    <p className="line-clamp-4 text-pretty font-display text-[12px] font-bold leading-snug text-white">
                       {p.review?.message ?? p.body}
                     </p>
                   </div>
@@ -302,7 +300,7 @@ export default function Profil({ id }: { id: string }) {
           href="/communaute"
           className="mt-6 flex items-center justify-between rounded-3xl border border-sand bg-paper p-4 font-semibold"
         >
-          Voir la communauté <span className="text-tomato">→</span>
+          Voir la communauté <span className="text-ink">→</span>
         </Link>
       )}
 

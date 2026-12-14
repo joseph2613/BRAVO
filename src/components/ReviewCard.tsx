@@ -4,7 +4,6 @@ import { useState } from "react";
 import { EyeOff, Flag, Quote } from "lucide-react";
 import { Stars, cx } from "./ui";
 import { timeAgo } from "@/lib/format";
-import { qualityColor } from "@/lib/colors";
 import { qualityLabel, type Feedback, type PublicReview } from "@/lib/types";
 import { report, setFeedbackHidden } from "@/lib/api";
 
@@ -33,13 +32,13 @@ export function ReviewCard({
       </div>
       {r.message && (
         <p className="mt-2.5 flex gap-2 text-[15px] leading-relaxed">
-          <Quote className="mt-1 size-4 shrink-0 text-tomato" />
+          <Quote className="mt-1 size-4 shrink-0 text-ink" />
           {r.message}
         </p>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         {r.qualities.map((q) => (
-          <span key={q} className="rounded-full px-2.5 py-1 text-[12px] font-semibold" style={{ color: qualityColor(q), background: `${qualityColor(q)}22` }}>
+          <span key={q} className="rounded-full px-2.5 py-1 text-[12px] font-semibold ring-1 ring-ink">
             {qualityLabel(q)}
           </span>
         ))}
@@ -50,7 +49,7 @@ export function ReviewCard({
           <span className={cx("rounded-full px-2 py-0.5 font-semibold", full.public_consent ? "bg-sage text-moss" : "bg-cream text-muted")}>
             {full.public_consent ? "Public (accord du client)" : "Privé"}
           </span>
-          {hidden && <span className="rounded-full bg-blush px-2 py-0.5 font-semibold text-tomato">Masqué</span>}
+          {hidden && <span className="rounded-full bg-blush px-2 py-0.5 font-semibold text-ink">Masqué</span>}
           <span className="ml-auto flex gap-1">
             {canHide && (
               <button

@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { Heart, X } from "lucide-react";
 import { Avatar, Stars } from "./ui";
 import { listPublicReviews } from "@/lib/api";
-import { colorFor, qualityColor } from "@/lib/colors";
 import { qualityLabel, type Employee, type PublicReview } from "@/lib/types";
 
 type Person = Employee & { establishment_name: string };
@@ -73,7 +72,7 @@ export function StoryViewer({ people, start, onClose }: { people: Person[]; star
         {/* fond */}
         <div
           className="pointer-events-none absolute inset-0 transition-[background] duration-500"
-          style={{ background: `radial-gradient(circle at 50% 30%, ${colorFor(person.id)}55, transparent 65%)` }}
+          style={{ background: "radial-gradient(circle at 50% 30%, rgb(255 212 59 / 0.18), transparent 65%)" }}
         />
 
         {/* barres de progression */}
@@ -130,7 +129,7 @@ export function StoryViewer({ people, start, onClose }: { people: Person[]; star
                 <p className="mt-3 text-[13px] text-white/70">{best.client_name ?? "Un client"} · avis partagé avec son accord</p>
                 <div className="mt-5 flex flex-wrap justify-center gap-1.5">
                   {best.qualities.map((q) => (
-                    <span key={q} className="rounded-full px-3 py-1 text-[12.5px] font-bold text-black" style={{ background: qualityColor(q) }}>
+                    <span key={q} className="rounded-full bg-white px-3 py-1 text-[12.5px] font-bold text-black">
                       {qualityLabel(q)}
                     </span>
                   ))}
@@ -174,7 +173,7 @@ export function StoryViewer({ people, start, onClose }: { people: Person[]; star
             href={`/merci/${person.id}`}
             className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-white font-display text-[15px] font-bold text-black transition active:scale-95"
           >
-            <Heart className="size-4 fill-tomato text-tomato" /> Dire merci
+            <Heart className="size-4 fill-tomato text-ink" /> Dire merci
           </Link>
         </div>
       </motion.div>
