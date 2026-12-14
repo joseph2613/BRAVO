@@ -177,7 +177,7 @@ export default function Profil({ id }: { id: string }) {
       {/* ---------- Pourboires (visibles par l'employé seulement) ---------- */}
       {isSelf && (
         <section className="relative mt-6 overflow-hidden rounded-[28px] bg-night p-5 text-white shadow-float">
-          <div className="absolute -right-16 -top-16 size-52 rounded-full bg-tomato/45 blur-3xl" />
+          <div className="absolute -right-16 -top-16 size-52 rounded-full bg-tomato/15 blur-3xl" />
           <div className="absolute -bottom-20 left-10 size-44 rounded-full bg-berry/35 blur-3xl" />
           <div className="relative flex items-center justify-between">
             <p className="font-display text-[13px] font-bold text-white/60">Pourboires · {monthName()}</p>
@@ -258,7 +258,7 @@ export default function Profil({ id }: { id: string }) {
                 {p.image_url ? (
                   <Photo src={p.image_url} className="size-full" />
                 ) : (
-                  <div className="grid size-full place-items-center bg-ink p-2.5 text-center">
+                  <div className="grid size-full place-items-center bg-paper p-2.5 text-center">
                     <p className="line-clamp-4 text-pretty font-display text-[12px] font-bold leading-snug text-white">
                       {p.review?.message ?? p.body}
                     </p>

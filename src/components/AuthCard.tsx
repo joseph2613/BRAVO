@@ -98,7 +98,7 @@ export function AuthCard({ mode, role }: { mode: "signup" | "login"; role: Role 
                   onClick={() => setChosen(r)}
                   className={cx(
                     "flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl p-2 text-center font-display text-[12.5px] font-bold leading-tight transition",
-                    chosen === r ? "bg-ink text-white" : "bg-paper text-ink/80 shadow-card",
+                    chosen === r ? "bg-ink text-black" : "bg-paper text-ink/80 shadow-card",
                   )}
                 >
                   <I className="size-5" />
@@ -157,7 +157,7 @@ export function AuthCard({ mode, role }: { mode: "signup" | "login"; role: Role 
               minLength={6}
             />
             {msg && (
-              <p className={cx("rounded-2xl px-4 py-3 text-sm", msg.ok ? "bg-sage text-moss" : "bg-blush text-tomato-dark")}>
+              <p className={cx("rounded-2xl px-4 py-3 text-sm", msg.ok ? "bg-sage text-moss" : "bg-red-500/15 text-red-300")}>
                 {msg.text}
               </p>
             )}

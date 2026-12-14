@@ -88,7 +88,7 @@ export default function Dashboard() {
         <div className="grid min-w-0 grid-cols-1 content-start gap-4">
           {/* ---------- Carte principale façon appli bancaire ---------- */}
           <section className="relative overflow-hidden rounded-[30px] bg-night p-5 text-white shadow-float sm:p-6">
-            <div className="absolute -right-16 -top-20 size-64 rounded-full bg-tomato/50 blur-[70px]" />
+            <div className="absolute -right-16 -top-20 size-64 rounded-full bg-tomato/15 blur-[70px]" />
             <div className="absolute -bottom-24 -left-10 size-56 rounded-full bg-berry/35 blur-[70px]" />
             <p className="relative font-display text-[13px] font-bold text-white/60">Pourboires distribués · {monthName()}</p>
             <p className="relative mt-1.5 font-display text-[56px] font-extrabold leading-none tracking-tight">{euros(monthStats.tipsMonth)}</p>
@@ -190,7 +190,7 @@ export default function Dashboard() {
           <Card className="p-5">
             <h2 className="font-display text-[18px] font-extrabold tracking-tight">Pourquoi vos clients vous apprécient</h2>
             {top && top.count > 0 && (
-              <div className="mt-4 flex items-center gap-3 rounded-2xl bg-brand p-4 text-white">
+              <div className="mt-4 flex items-center gap-3 rounded-2xl bg-brand p-4 text-black">
                 <Sparkles className="size-6 shrink-0" />
                 <p className="text-[14.5px] leading-snug">
                   <b className="font-display text-[16px]">{top.label}</b> revient dans {top.pct}% des retours ce mois-ci.
@@ -316,7 +316,7 @@ function AddEmployeeSheet({
               ))}
             </select>
           </label>
-          {error && <p className="rounded-2xl bg-blush px-4 py-3 text-sm text-tomato-dark">{error}</p>}
+          {error && <p className="rounded-2xl bg-red-500/15 px-4 py-3 text-sm text-red-300">{error}</p>}
           <Button disabled={busy || !first.trim()}>{busy ? "Création…" : "Créer son QR code"}</Button>
         </form>
       )}
@@ -347,7 +347,7 @@ function CreateEstablishment({ onDone }: { onDone: () => void }) {
       >
         <Field label="Nom de l'établissement" value={name} onChange={setName} placeholder="Maison Lumière" />
         <Field label="Ville" value={city} onChange={setCity} placeholder="Toulouse" />
-        {error && <p className="rounded-2xl bg-blush px-4 py-3 text-sm text-tomato-dark">{error}</p>}
+        {error && <p className="rounded-2xl bg-red-500/15 px-4 py-3 text-sm text-red-300">{error}</p>}
         <Button>Créer</Button>
       </form>
     </Card>

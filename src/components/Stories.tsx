@@ -70,7 +70,7 @@ export function StoryViewer({ people, start, onClose }: { people: Person[]; star
         onDragEnd={(_, info) => info.offset.y > 120 && onClose()}
       >
         {/* fond */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(236_74_44/0.55),transparent_55%),radial-gradient(circle_at_80%_90%,rgb(200_36_92/0.45),transparent_55%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgb(255_212_59/0.16),transparent_60%)]" />
 
         {/* barres de progression */}
         <div className="relative z-10 flex gap-1 px-3 pt-[max(12px,env(safe-area-inset-top))]">
@@ -168,7 +168,7 @@ export function StoryViewer({ people, start, onClose }: { people: Person[]; star
           </Link>
           <Link
             href={`/merci/${person.id}`}
-            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-white font-display text-[15px] font-bold text-ink transition active:scale-95"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-white font-display text-[15px] font-bold text-black transition active:scale-95"
           >
             <Heart className="size-4 fill-tomato text-tomato" /> Dire merci
           </Link>

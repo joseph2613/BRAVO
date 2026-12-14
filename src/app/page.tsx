@@ -19,15 +19,15 @@ const SPACES = [
     title: "Je travaille en salle",
     text: "Mon profil, mes avis, mes pourboires et mon parcours.",
     icon: ConciergeBell,
-    tile: "bg-brand text-white",
-    chip: "bg-white/20 text-white",
+    tile: "bg-brand text-black",
+    chip: "bg-black/10 text-black",
   },
   {
     role: "restaurateur",
     title: "Je gère un établissement",
     text: "Mon équipe, ses QR codes et ce que les clients apprécient.",
     icon: Building2,
-    tile: "bg-night text-white",
+    tile: "bg-night text-white ring-1 ring-sand",
     chip: "bg-white/10 text-coral",
   },
 ];
@@ -44,7 +44,7 @@ export default function Home() {
           <header className="flex items-center justify-between">
             <Logo />
             {user ? (
-              <Link href={homeFor(user.role)} className="rounded-xl bg-ink px-4 py-2.5 font-display text-sm font-bold text-white">
+              <Link href={homeFor(user.role)} className="rounded-xl bg-ink px-4 py-2.5 font-display text-sm font-bold text-black">
                 Mon espace
               </Link>
             ) : (
@@ -70,7 +70,7 @@ export default function Home() {
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link
                   href="/merci/sofia"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-ink px-6 py-3.5 font-display text-[15px] font-bold text-white transition hover:bg-black active:scale-[0.98]"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-ink px-6 py-3.5 font-display text-[15px] font-bold text-black transition hover:bg-white active:scale-[0.98]"
                 >
                   <ScanLine className="size-5 text-coral" /> Essayer comme un client
                 </Link>
@@ -97,12 +97,12 @@ export default function Home() {
 
             {/* ---------- Téléphone ---------- */}
             <section className="relative mx-auto w-full max-w-[300px] animate-rise [animation-delay:120ms]" aria-label="Aperçu de l'application">
-              <div className="absolute inset-x-6 top-10 -z-10 h-72 rounded-full bg-tomato/30 blur-[80px]" />
+              <div className="absolute inset-x-6 top-10 -z-10 h-72 rounded-full bg-tomato/15 blur-[80px]" />
               <div className="rounded-[46px] bg-night p-3 shadow-float ring-1 ring-black/5">
                 <div className="relative overflow-hidden rounded-[36px] bg-night">
                   <div className="absolute left-1/2 top-2 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-black" />
                   <div className="relative isolate px-5 pb-6 pt-12 text-center text-white">
-                    <div className="absolute left-1/2 top-16 -z-10 size-44 -translate-x-1/2 rounded-full bg-tomato/60 blur-3xl" />
+                    <div className="absolute left-1/2 top-16 -z-10 size-44 -translate-x-1/2 rounded-full bg-tomato/15 blur-3xl" />
                     <Avatar name="Sofia Martin" size={76} story />
                     <p className="mt-3 text-[11px] text-white/60">Vous venez d&apos;être servi par</p>
                     <p className="font-display text-[30px] font-extrabold leading-tight">Sofia</p>
@@ -116,7 +116,7 @@ export default function Home() {
                     </div>
                     <div className="mt-4 grid grid-cols-2 gap-1.5">
                       {["Sourire", "Conseil"].map((q) => (
-                        <span key={q} className="rounded-xl bg-ink px-3 py-2.5 text-center font-display text-[12px] font-bold text-white">
+                        <span key={q} className="rounded-xl bg-ink px-3 py-2.5 text-center font-display text-[12px] font-bold text-black">
                           {q}
                         </span>
                       ))}
@@ -125,13 +125,13 @@ export default function Home() {
                       <p className="text-[10px] font-bold text-muted">Pourboire</p>
                       <p className="font-display text-[30px] font-extrabold leading-none">10 €</p>
                     </div>
-                    <div className="mt-3 rounded-xl bg-ink py-3 text-center font-display text-[12.5px] font-bold text-white">Envoyer mon merci</div>
+                    <div className="mt-3 rounded-xl bg-ink py-3 text-center font-display text-[12.5px] font-bold text-black">Envoyer mon merci</div>
                   </div>
                 </div>
               </div>
               {/* bulles flottantes */}
               <div className="absolute -left-5 top-24 flex items-center gap-2 rounded-2xl bg-paper p-2.5 pr-4 shadow-float [animation:floaty_4s_ease-in-out_infinite] sm:-left-14">
-                <span className="grid size-9 place-items-center rounded-xl bg-brand text-white">
+                <span className="grid size-9 place-items-center rounded-xl bg-brand text-black">
                   <Heart className="size-4 fill-white" />
                 </span>
                 <div className="leading-tight">

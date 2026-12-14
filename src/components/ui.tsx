@@ -123,11 +123,11 @@ export function Button({
       {...rest}
       className={cx(
         "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 font-display text-[15px] font-bold transition active:scale-[0.97] disabled:opacity-40",
-        variant === "primary" && "bg-tomato text-white hover:bg-tomato-dark",
-        variant === "dark" && "bg-ink text-white hover:bg-black",
-        variant === "soft" && "bg-blush text-tomato-dark hover:bg-[#fbded5]",
+        variant === "primary" && "bg-tomato text-black hover:bg-tomato-dark",
+        variant === "dark" && "bg-ink text-black hover:bg-white",
+        variant === "soft" && "bg-blush text-tomato-dark hover:bg-blush/70",
         variant === "ghost" && "bg-paper text-ink shadow-card ring-1 ring-sand/70 hover:bg-cream",
-        variant === "white" && "bg-white text-ink hover:bg-cream",
+        variant === "white" && "bg-white text-black hover:bg-white/90",
         className,
       )}
     >
@@ -373,7 +373,7 @@ export function BottomNav() {
         <div className="grid place-items-center">
           <Link
             href={user ? "/communaute#publier" : "/inscription"}
-            className="grid h-11 w-14 place-items-center rounded-2xl bg-brand text-white shadow-[0_8px_20px_-8px_rgb(236_74_44/0.9)] transition active:scale-95"
+            className="grid h-11 w-14 place-items-center rounded-2xl bg-brand text-black transition active:scale-95"
             aria-label="Publier"
           >
             <Plus className="size-6" strokeWidth={2.8} />
@@ -456,7 +456,7 @@ function TopLink({ href, children }: { href: string; children: React.ReactNode }
       href={href}
       className={cx(
         "rounded-full px-3.5 py-2 font-display text-sm font-bold transition",
-        path.startsWith(href) ? "bg-ink text-white" : "text-ink/70 hover:bg-sand/60",
+        path.startsWith(href) ? "bg-ink text-black" : "text-ink/70 hover:bg-sand/60",
       )}
     >
       {children}
@@ -468,7 +468,7 @@ export function DemoBanner() {
   const { demo } = useSession();
   if (!demo) return null;
   return (
-    <div className="flex items-center justify-center gap-2 bg-ink px-4 py-1.5 text-center text-[11.5px] font-medium text-white/80">
+    <div className="flex items-center justify-center gap-2 bg-paper px-4 py-1.5 text-center text-[11.5px] font-medium text-white/80">
       <span className="size-1.5 animate-pulse rounded-full bg-coral" />
       Mode démo · données d&apos;exemple
     </div>

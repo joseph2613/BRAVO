@@ -97,7 +97,7 @@ export default function Communaute() {
           <button onClick={() => setComposer(true)} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
             <span className="relative">
               <Avatar name={user.display_name} src={user.avatar_url} size={64} story seen />
-              <span className="absolute -bottom-0.5 -right-0.5 grid size-6 place-items-center rounded-full bg-tomato text-white ring-[3px] ring-cream">
+              <span className="absolute -bottom-0.5 -right-0.5 grid size-6 place-items-center rounded-full bg-tomato text-black ring-[3px] ring-cream">
                 <span className="text-lg leading-none">+</span>
               </span>
             </span>
@@ -129,11 +129,11 @@ export default function Communaute() {
       </div>
 
       {!user && (
-        <div className="mx-4 mt-4 flex items-center gap-3 rounded-3xl bg-ink p-4 text-white">
+        <div className="mx-4 mt-4 flex items-center gap-3 rounded-3xl bg-paper p-4 text-ink ring-1 ring-sand">
           <p className="flex-1 text-[14px] leading-snug text-white/85">
             <b className="font-display text-white">Rejoignez Hapicy</b> pour aimer, commenter et suivre vos serveurs préférés.
           </p>
-          <Link href="/inscription?role=membre" className="rounded-2xl bg-white px-4 py-2.5 font-display text-sm font-bold text-ink">
+          <Link href="/inscription?role=membre" className="rounded-2xl bg-tomato px-4 py-2.5 font-display text-sm font-bold text-black">
             Rejoindre
           </Link>
         </div>
@@ -204,7 +204,7 @@ function Suggestions({
               <Avatar name={e.name} size={64} />
               <p className="mt-2 flex w-full items-center justify-center gap-1 truncate font-display text-[14px] font-bold">
                 <span className="truncate">{e.name}</span>
-                <BadgeCheck className="size-4 shrink-0 fill-tomato text-white" />
+                <BadgeCheck className="size-4 shrink-0 fill-tomato text-black" />
               </p>
               <p className="w-full truncate text-[12px] text-muted">
                 {e.kind} · {e.city}
@@ -213,7 +213,7 @@ function Suggestions({
                 onClick={() => onFollow(e.id)}
                 className={cx(
                   "mt-3 min-h-9 w-full rounded-xl font-display text-[13px] font-bold transition",
-                  on ? "bg-cream text-ink" : "bg-tomato text-white",
+                  on ? "bg-cream text-ink" : "bg-tomato text-black",
                 )}
               >
                 {on ? "Suivi" : "Suivre"}
@@ -371,7 +371,7 @@ function Composer({ open, onClose, me, onPosted }: { open: boolean; onClose: () 
         </div>
       )}
 
-      {error && <p className="mt-3 rounded-2xl bg-blush px-4 py-3 text-sm text-tomato-dark">{error}</p>}
+      {error && <p className="mt-3 rounded-2xl bg-red-500/15 px-4 py-3 text-sm text-red-300">{error}</p>}
       <Button className="mt-4 w-full" disabled={!valid || busy} onClick={submit}>
         {busy ? "Publication…" : "Publier"}
       </Button>

@@ -56,7 +56,7 @@ export function PostCard({ post, me, index, onComments }: { post: Post; me: Prof
         <div className="min-w-0 flex-1 leading-tight">
           <p className="flex items-center gap-1 truncate font-display text-[14.5px] font-bold">
             <span className="truncate">{name}</span>
-            {isPlace && <BadgeCheck className="size-4 shrink-0 fill-tomato text-white" aria-label="Établissement" />}
+            {isPlace && <BadgeCheck className="size-4 shrink-0 fill-tomato text-black" aria-label="Établissement" />}
             <span className="shrink-0 font-sans text-[13px] font-normal text-muted">· {timeAgo(post.created_at)}</span>
           </p>
           {sub && <p className="truncate text-[12.5px] text-muted">{sub}</p>}
@@ -104,15 +104,15 @@ export function PostCard({ post, me, index, onComments }: { post: Post; me: Prof
       )}
 
       {post.review && (
-        <div className="relative mx-3 overflow-hidden rounded-3xl bg-brand p-6 text-white" onDoubleClick={() => like(true)}>
-          <div className="absolute -right-10 -top-10 size-40 rounded-full bg-white/15 blur-2xl" />
+        <div className="relative mx-3 overflow-hidden rounded-3xl bg-paper p-6 text-ink ring-1 ring-tomato/30" onDoubleClick={() => like(true)}>
+          <div className="absolute -right-10 -top-10 size-40 rounded-full bg-tomato/10 blur-2xl" />
           <div className="relative flex items-center justify-between">
-            <span className="rounded-full bg-white/20 px-3 py-1 font-display text-[12px] font-bold backdrop-blur">Avis client</span>
+            <span className="rounded-full bg-tomato px-3 py-1 font-display text-[12px] font-bold text-black">Avis client</span>
             <Stars value={post.review.rating} size={15} />
           </div>
           <p className="relative mt-5 font-display text-[23px] font-extrabold leading-[1.2] tracking-tight">« {post.review.message} »</p>
-          <p className="relative mt-5 text-[13px] font-medium text-white/85">
-            {post.review.client_name ?? "Un client"} pour <b className="text-white">{post.review.employee_name}</b> · partagé avec son accord
+          <p className="relative mt-5 text-[13px] font-medium text-muted">
+            {post.review.client_name ?? "Un client"} pour <b>{post.review.employee_name}</b> · partagé avec son accord
           </p>
           <AnimatePresence>
             {bigHeart && (
@@ -247,7 +247,7 @@ export function CommentsSheet({
             placeholder="Ajouter un commentaire…"
             className="min-h-12 flex-1 rounded-full border border-sand bg-cream px-4 outline-none focus:border-ink"
           />
-          <button className="grid size-12 place-items-center rounded-full bg-tomato text-white disabled:opacity-40" disabled={!text.trim()} aria-label="Envoyer">
+          <button className="grid size-12 place-items-center rounded-full bg-tomato text-black disabled:opacity-40" disabled={!text.trim()} aria-label="Envoyer">
             <Send className="size-5" />
           </button>
         </form>
