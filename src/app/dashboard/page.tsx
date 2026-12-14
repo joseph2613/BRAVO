@@ -163,7 +163,7 @@ export default function Dashboard() {
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-display text-[15px] font-bold">{fullName(e)}</span>
                         <span className="block truncate text-[13px] text-muted">
-                          {e.job_title} · {s.monthCount} bravos{s.count ? ` · ${s.avg.toFixed(1).replace(".", ",")}★` : ""}
+                          {e.job_title} · {s.monthCount} mercis{s.count ? ` · ${s.avg.toFixed(1).replace(".", ",")}★` : ""}
                         </span>
                       </span>
                       <span className="text-right font-display text-[15px] font-extrabold tabular-nums">{euros(s.tipsMonth)}</span>
@@ -276,7 +276,7 @@ function AddEmployeeSheet({
         <div className="grid gap-4">
           <QrWithInvite employee={created} est={est} />
           <p className="text-center text-[13px] text-muted">
-            Imprimez ce QR code sur son t-shirt ou son badge : les clients le scannent pour dire bravo.
+            Imprimez ce QR code sur son t-shirt ou son badge : les clients le scannent pour dire merci.
           </p>
           <Button variant="ghost" onClick={() => setCreated(null)}>
             Ajouter une autre personne

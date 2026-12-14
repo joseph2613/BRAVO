@@ -32,7 +32,7 @@ const SPACES = [
   },
 ];
 
-const WORDS = ["Accueil", "Sourire", "Conseil", "Rapidité", "Professionnalisme", "Merci Sofia", "Bravo Karim", "Top service"];
+const WORDS = ["Accueil", "Sourire", "Conseil", "Rapidité", "Professionnalisme", "Merci Sofia", "Merci Karim", "Top service"];
 
 export default function Home() {
   const { user } = useSession();
@@ -58,10 +58,10 @@ export default function Home() {
             {/* ---------- Texte ---------- */}
             <section className="animate-rise">
               <span className="inline-flex items-center gap-2 rounded-full bg-paper px-3 py-1.5 text-[12.5px] font-semibold shadow-card">
-                <span className="size-2 rounded-full bg-tomato" /> Le merci qui compte
+                <span className="size-2 rounded-full bg-tomato" /> Le pourboire qui fait plaisir
               </span>
               <h1 className="mt-5 font-display text-[46px] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-[68px]">
-                Dites <span className="text-gradient">bravo</span> à ceux qui vous servent.
+                Dites <span className="text-gradient">merci</span> à ceux qui vous servent.
               </h1>
               <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-ink/70">
                 Un QR code sur le t-shirt, 30 secondes pour noter, remercier ou laisser un pourboire. Et une reconnaissance qui suit chaque
@@ -125,7 +125,7 @@ export default function Home() {
                       <p className="text-[10px] font-bold text-muted">Pourboire</p>
                       <p className="font-display text-[30px] font-extrabold leading-none">10 €</p>
                     </div>
-                    <div className="mt-3 rounded-xl bg-ink py-3 text-center font-display text-[12.5px] font-bold text-white">Envoyer mon bravo</div>
+                    <div className="mt-3 rounded-xl bg-ink py-3 text-center font-display text-[12.5px] font-bold text-white">Envoyer mon merci</div>
                   </div>
                 </div>
               </div>

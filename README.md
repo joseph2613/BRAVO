@@ -1,4 +1,4 @@
-# bravo · le merci qui compte
+# Hapicy · le pourboire qui fait plaisir
 
 Application où les clients remercient, notent et laissent un pourboire aux professionnels de salle en scannant un QR code.
 

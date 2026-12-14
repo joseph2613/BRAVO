@@ -83,7 +83,7 @@ export default function Profil({ id }: { id: string }) {
 
   const statItems = privileged
     ? [
-        { v: String(stats.count), l: "bravos" },
+        { v: String(stats.count), l: "mercis" },
         { v: stats.count ? stats.avg.toFixed(1).replace(".", ",") : "–", l: "note" },
         { v: stats.count ? `${stats.recommend}%` : "–", l: "recommandent" },
       ]
@@ -140,7 +140,7 @@ export default function Profil({ id }: { id: string }) {
               </Button>
               <Link href={`/merci/${emp.id}`} className="flex-1">
                 <Button variant="ghost" className="min-h-10 w-full rounded-xl text-sm">
-                  <Heart className="size-4" /> Dire bravo
+                  <Heart className="size-4" /> Dire merci
                 </Button>
               </Link>
             </>
@@ -183,7 +183,7 @@ export default function Profil({ id }: { id: string }) {
           <p className="relative mt-2 font-display text-[52px] font-extrabold leading-none tracking-tight">{euros(stats.tipsMonth)}</p>
           <p className="relative mt-2 flex items-center gap-1.5 text-[13px] text-white/70">
             <span className="inline-flex items-center gap-1 rounded-full bg-[#3fbf7f]/20 px-2 py-0.5 font-semibold text-[#7ee2ad]">
-              <TrendingUp className="size-3.5" /> {stats.monthCount} bravos
+              <TrendingUp className="size-3.5" /> {stats.monthCount} mercis
             </span>
             {euros(stats.tipsTotal)} depuis le début
           </p>

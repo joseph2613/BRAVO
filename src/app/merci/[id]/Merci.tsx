@@ -41,7 +41,7 @@ export default function Merci({ id }: { id: string }) {
           <Burst className="mx-auto size-10" />
           <h1 className="mt-4 font-display text-2xl font-semibold">Ce QR code n&apos;est plus actif</h1>
           <p className="mt-2 text-muted">Demandez à l&apos;équipe de vous en indiquer un autre.</p>
-          <Link href="/" className="mt-6 inline-block font-semibold underline">Découvrir bravo</Link>
+          <Link href="/" className="mt-6 inline-block font-semibold underline">Découvrir Hapicy</Link>
         </div>
       </div>
     );
@@ -88,7 +88,7 @@ export default function Merci({ id }: { id: string }) {
           <div>
             <h1 className="font-display text-[56px] font-extrabold leading-none tracking-tight">Merci !</h1>
             <p className="mt-4 text-[18px] font-medium leading-snug text-white/90">
-              {emp.first_name} va recevoir votre bravo
+              {emp.first_name} va recevoir votre merci
               {tipCents > 0 && (
                 <>
                   {" "}et votre pourboire de <b className="text-white">{euros(tipCents, tipCents % 100 !== 0)}</b>
@@ -107,7 +107,7 @@ export default function Merci({ id }: { id: string }) {
           <div className="grid gap-2.5">
             <Link href="/inscription?role=membre">
               <Button variant="white" className="h-14 w-full">
-                Suivre {emp.first_name} sur bravo
+                Suivre {emp.first_name} sur Hapicy
               </Button>
             </Link>
             <Link href="/communaute" className="py-2 font-display text-[15px] font-bold text-white/90">
@@ -288,7 +288,7 @@ export default function Merci({ id }: { id: string }) {
               "Choisissez une note pour continuer"
             ) : (
               <>
-                <Burst className="size-5 text-coral" /> Envoyer mon bravo{tipCents > 0 ? ` · ${euros(tipCents, tipCents % 100 !== 0)}` : ""}
+                <Burst className="size-5 text-coral" /> Envoyer mon merci{tipCents > 0 ? ` · ${euros(tipCents, tipCents % 100 !== 0)}` : ""}
               </>
             )}
           </Button>

@@ -113,7 +113,7 @@ export default function Communaute() {
       {!user && (
         <div className="mx-4 mt-4 flex items-center gap-3 rounded-3xl bg-ink p-4 text-white">
           <p className="flex-1 text-[14px] leading-snug text-white/85">
-            <b className="font-display text-white">Rejoignez bravo</b> pour aimer, commenter et suivre vos serveurs préférés.
+            <b className="font-display text-white">Rejoignez Hapicy</b> pour aimer, commenter et suivre vos serveurs préférés.
           </p>
           <Link href="/inscription?role=membre" className="rounded-2xl bg-white px-4 py-2.5 font-display text-sm font-bold text-ink">
             Rejoindre

@@ -58,7 +58,7 @@ async function drawBadge(c: HTMLCanvasElement, url: string, name: string, place?
   c.width = W;
   c.height = H;
   const g = c.getContext("2d")!;
-  g.fillStyle = "#f6f1e9";
+  g.fillStyle = "#f6f4f1";
   g.fillRect(0, 0, W, H);
 
   // carte blanche
@@ -67,38 +67,36 @@ async function drawBadge(c: HTMLCanvasElement, url: string, name: string, place?
   g.fill();
 
   // logo
-  g.save();
-  g.translate(W / 2 - 92, 170);
-  g.fillStyle = "#d63f29";
-  for (let i = 0; i < 8; i++) {
-    g.save();
-    g.rotate((i * Math.PI) / 4);
-    roundRect(g, -7, -28, 14, 24, 7);
-    g.fill();
-    g.restore();
-  }
-  g.beginPath();
-  g.arc(0, 0, 9, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
-  g.fillStyle = "#1c1814";
-  g.font = "italic 600 64px Georgia, serif";
+  const icon = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = "/icon.svg";
+  }).catch(() => null);
   g.textBaseline = "middle";
-  g.fillText("bravo", W / 2 - 50, 172);
+  g.font = "800 66px system-ui, sans-serif";
+  const word = "hapicy";
+  const ww = g.measureText(word).width;
+  const total = 76 + 16 + ww;
+  const x0 = (W - total) / 2;
+  if (icon) g.drawImage(icon, x0, 134, 76, 76);
+  g.fillStyle = "#141210";
+  g.textAlign = "left";
+  g.fillText(word, x0 + 92, 174);
 
   // QR
   const qr = document.createElement("canvas");
-  await QRCode.toCanvas(qr, url, { width: 560, margin: 0, color: { dark: "#1c1814", light: "#fffdf9" }, errorCorrectionLevel: "M" });
+  await QRCode.toCanvas(qr, url, { width: 560, margin: 0, color: { dark: "#141210", light: "#fffdf9" }, errorCorrectionLevel: "M" });
   g.drawImage(qr, (W - 560) / 2, 260);
 
   g.textAlign = "center";
-  g.fillStyle = "#1c1814";
-  g.font = "600 60px Georgia, serif";
-  g.fillText(`Dites bravo à ${name}`, W / 2, 900);
+  g.fillStyle = "#141210";
+  g.font = "800 58px system-ui, sans-serif";
+  g.fillText(`Dites merci à ${name}`, W / 2, 900);
   g.fillStyle = "#6f665d";
   g.font = "500 32px system-ui, sans-serif";
   g.fillText(place ? `Scannez-moi · ${place}` : "Scannez-moi pour remercier", W / 2, 965);
-  g.fillStyle = "#d63f29";
+  g.fillStyle = "#ec4a2c";
   g.font = "600 26px system-ui, sans-serif";
   g.fillText("Sans inscription · 30 secondes", W / 2, 1020);
 }

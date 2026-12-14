@@ -1,5 +1,5 @@
 -- =====================================================================
--- BRAVO : schéma de la base Supabase
+-- Hapicy : schéma de la base Supabase
 -- À coller dans Supabase > SQL Editor > "New query", puis "Run".
 -- Row Level Security (RLS) est activée sur TOUTES les tables :
 -- chaque ligne n'est visible / modifiable que par les bonnes personnes.
@@ -96,7 +96,7 @@ create table if not exists public.career_steps (
   created_at timestamptz not null default now()
 );
 
--- ---------- Retours clients (le cœur de BRAVO) ----------
+-- ---------- Retours clients (le cœur de Hapicy) ----------
 create table if not exists public.feedbacks (
   id uuid primary key default gen_random_uuid(),
   employee_id uuid not null references public.employees(id) on delete cascade,

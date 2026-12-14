@@ -1,11 +1,11 @@
 import { AppFrame } from "@/components/ui";
 
-export const metadata = { title: "Conditions d'utilisation · bravo" };
+export const metadata = { title: "Conditions d'utilisation · Hapicy" };
 
 const RULES = [
   {
     t: "Pas de classement public",
-    d: "BRAVO n'affiche aucun classement des serveurs ou des établissements. Chacun voit sa propre progression, pas celle des autres.",
+    d: "Hapicy n'affiche aucun classement des serveurs ou des établissements. Chacun voit sa propre progression, pas celle des autres.",
   },
   {
     t: "Des avis publics seulement avec accord",
@@ -13,11 +13,11 @@ const RULES = [
   },
   {
     t: "Les notes ne sont jamais le seul critère",
-    d: "Les notes et retours clients ne peuvent jamais être utilisés comme seul critère de sanction, d'évaluation, de licenciement ou de rémunération d'un salarié. L'établissement qui utilise BRAVO s'y engage.",
+    d: "Les notes et retours clients ne peuvent jamais être utilisés comme seul critère de sanction, d'évaluation, de licenciement ou de rémunération d'un salarié. L'établissement qui utilise Hapicy s'y engage.",
   },
   {
     t: "Signalement des commentaires",
-    d: "Tout commentaire ou publication peut être signalé. Un commentaire signalé est examiné et peut être masqué par le responsable de l'établissement ou par BRAVO.",
+    d: "Tout commentaire ou publication peut être signalé. Un commentaire signalé est examiné et peut être masqué par le responsable de l'établissement ou par Hapicy.",
   },
   {
     t: "Les pourboires appartiennent au salarié",

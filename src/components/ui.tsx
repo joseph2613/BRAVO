@@ -9,32 +9,36 @@ import { useSession } from "@/lib/session";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
-/* ---------- Marque ---------- */
-export function Burst({ className = "size-5" }: { className?: string }) {
+/* ---------- Marque Hapicy ---------- */
+/** Icône de l'app : un smiley inspiré des pin's des années 80, en version moderne et sobre. */
+export function HapicyMark({ className = "size-7", plain = false }: { className?: string; plain?: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" className={cx("text-tomato", className)} aria-hidden>
-      <g fill="currentColor">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <rect key={i} x="10.6" y="1" width="2.8" height="10" rx="1.4" transform={`rotate(${i * 45} 12 12)`} />
-        ))}
-        <circle cx="12" cy="12" r="3.4" />
-      </g>
+    <svg viewBox={plain ? "76 76 360 360" : "0 0 512 512"} className={className} aria-hidden>
+      {!plain && <rect width="512" height="512" rx="116" fill="#111" />}
+      {plain && <circle cx="256" cy="256" r="180" fill="#111" />}
+      <circle cx="256" cy="256" r="168" fill="#ffd23f" />
+      <circle cx="256" cy="256" r="146" fill="#fff" />
+      <rect x="196" y="180" width="34" height="70" rx="17" fill="#111" />
+      <rect x="282" y="180" width="34" height="70" rx="17" fill="#111" />
+      <path d="M178 290 Q256 380 334 290" fill="none" stroke="#111" strokeWidth="30" strokeLinecap="round" />
     </svg>
   );
 }
+/** Ancien nom gardé pour compatibilité. */
+export const Burst = HapicyMark;
 
 export function Logo({ href = "/", light = false, size = "md" }: { href?: string; light?: boolean; size?: "md" | "lg" }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1.5" aria-label="bravo, accueil">
-      <Burst className={size === "lg" ? "size-7" : "size-[22px]"} />
+    <Link href={href} className="inline-flex items-center gap-2" aria-label="Hapicy, accueil">
+      <HapicyMark plain className={size === "lg" ? "size-10" : "size-8"} />
       <span
         className={cx(
-          "font-brand italic font-semibold tracking-tight",
-          size === "lg" ? "text-[30px]" : "text-[24px]",
+          "font-display font-extrabold tracking-[-0.04em]",
+          size === "lg" ? "text-[30px]" : "text-[25px]",
           light ? "text-white" : "text-ink",
         )}
       >
-        bravo
+        hapicy
       </span>
     </Link>
   );
@@ -136,7 +140,7 @@ export function Spinner({ label = "Chargement…" }: { label?: string }) {
   return (
     <div className="grid min-h-[40vh] place-items-center text-muted" role="status">
       <div className="flex flex-col items-center gap-3">
-        <Burst className="size-8 animate-spin [animation-duration:2.4s]" />
+        <HapicyMark plain className="size-10 animate-spin [animation-duration:3s]" />
         <span className="text-sm">{label}</span>
       </div>
     </div>

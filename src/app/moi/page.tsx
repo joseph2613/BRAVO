@@ -32,7 +32,7 @@ export default function Moi() {
         </span>
         <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight">Reliez votre QR code</h1>
         <p className="mt-1 text-muted">
-          Votre responsable vous a ajouté dans BRAVO et vous a donné un code à 6 caractères. Saisissez-le pour retrouver vos avis et vos
+          Votre responsable vous a ajouté dans Hapicy et vous a donné un code à 6 caractères. Saisissez-le pour retrouver vos avis et vos
           pourboires.
         </p>
         <form

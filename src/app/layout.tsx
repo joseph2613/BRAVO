@@ -13,9 +13,9 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "bravo · le merci qui compte",
+  title: "Hapicy · le pourboire qui fait plaisir",
   description:
-    "Scannez, notez, remerciez. BRAVO permet aux clients de remercier les professionnels de salle d'un mot ou d'un pourboire.",
+    "Scannez, notez, remerciez. Hapicy permet aux clients de remercier les professionnels de salle d'un mot ou d'un pourboire.",
 };
 
 export const viewport: Viewport = {

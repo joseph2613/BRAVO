@@ -41,7 +41,7 @@ export default function Scanner() {
                   {p.job_title} · {p.establishment_name}
                 </span>
               </span>
-              <span className="font-display text-sm font-bold text-tomato">Dire bravo</span>
+              <span className="font-display text-sm font-bold text-tomato">Dire merci</span>
             </Link>
           </li>
         ))}

@@ -1,5 +1,5 @@
 -- =====================================================================
--- BRAVO : données d'exemple
+-- Hapicy : données d'exemple
 -- 1) Créez d'abord un compte "Je gère un établissement" dans l'application.
 -- 2) Puis collez ce fichier dans Supabase > SQL Editor et cliquez "Run".
 -- Il remplit votre établissement avec une équipe, des retours clients et des publications.
