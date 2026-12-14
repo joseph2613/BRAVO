@@ -597,3 +597,83 @@ export async function listFeaturedEmployees(): Promise<(Employee & { establishme
   ) as (Employee & { establishment: { name: string } | null })[];
   return rows.map((r) => ({ ...r, establishment_name: r.establishment?.name ?? "" }));
 }
+
+/** Publications d'une personne (grille du profil). */
+export async function listPostsByAuthor(authorId: string, me: string | null): Promise<Post[]> {
+  const all = await listPosts("pour-vous", me);
+  return all.filter((p) => p.author.id === authorId);
+}
+
+/* ------------------------------------------------------------------ */
+/* Activité (le cœur en haut de la communauté)                          */
+/* ------------------------------------------------------------------ */
+export type Activity =
+  | { kind: "merci"; id: string; at: string; who: string; employee: { id: string; first_name: string }; rating: number; tip_cents: number; message: string | null }
+  | { kind: "like"; id: string; at: string; who: string; avatar: string | null; post_id: string }
+  | { kind: "comment"; id: string; at: string; who: string; avatar: string | null; post_id: string; body: string };
+
+export async function listActivity(me: Profile): Promise<Activity[]> {
+  const out: Activity[] = [];
+
+  // 1. Les mercis reçus (employé) ou reçus par l'équipe (patron)
+  let feedbacks: Feedback[] = [];
+  let employees: Pick<Employee, "id" | "first_name">[] = [];
+  if (me.role === "restaurateur") {
+    const est = await getOwnedEstablishment(me.id);
+    if (est) {
+      feedbacks = await listFeedbacks({ establishmentId: est.id });
+      employees = await listTeam(est.id);
+    }
+  } else if (me.role === "professionnel") {
+    const emp = await getEmployeeForProfile(me.id);
+    if (emp) {
+      feedbacks = await listFeedbacks({ employeeId: emp.id });
+      employees = [emp];
+    }
+  }
+  for (const f of feedbacks) {
+    const e = employees.find((x) => x.id === f.employee_id);
+    if (!e) continue;
+    out.push({
+      kind: "merci",
+      id: `f-${f.id}`,
+      at: f.created_at,
+      who: f.client_name ?? "Un client",
+      employee: { id: e.id, first_name: e.first_name },
+      rating: f.rating,
+      tip_cents: f.tip_cents,
+      message: f.message,
+    });
+  }
+
+  // 2. Les j'aime et commentaires sur mes publications
+  if (!hasSupabase) {
+    const d = db();
+    const mine = d.posts.filter((p) => p.author_id === me.id).map((p) => p.id);
+    for (const l of d.likes.filter((l) => mine.includes(l.post_id) && l.user_id !== me.id)) {
+      const u = d.users[l.user_id];
+      const post = d.posts.find((p) => p.id === l.post_id);
+      out.push({ kind: "like", id: `l-${l.post_id}-${l.user_id}`, at: post?.created_at ?? new Date().toISOString(), who: u?.display_name ?? "Quelqu'un", avatar: u?.avatar_url ?? null, post_id: l.post_id });
+    }
+    for (const c of d.comments.filter((c) => mine.includes(c.post_id) && c.author_id !== me.id)) {
+      const u = d.users[c.author_id];
+      out.push({ kind: "comment", id: `c-${c.id}`, at: c.created_at, who: u?.display_name ?? "Quelqu'un", avatar: u?.avatar_url ?? null, post_id: c.post_id, body: c.body });
+    }
+  } else {
+    const posts = (check(await sb().from("posts").select("id, created_at").eq("author_id", me.id).limit(100)) ?? []) as { id: string; created_at: string }[];
+    const ids = posts.map((p) => p.id);
+    if (ids.length) {
+      type Who = { display_name: string; avatar_url: string | null } | null;
+      const [likes, comments] = await Promise.all([
+        sb().from("post_likes").select("post_id, user_id, created_at, user:profiles(display_name, avatar_url)").in("post_id", ids).neq("user_id", me.id).limit(100),
+        sb().from("post_comments").select("id, post_id, body, created_at, author_id, author:profiles(display_name, avatar_url)").in("post_id", ids).neq("author_id", me.id).limit(100),
+      ]);
+      for (const l of (likes.data ?? []) as unknown as { post_id: string; user_id: string; created_at?: string; user: Who }[])
+        out.push({ kind: "like", id: `l-${l.post_id}-${l.user_id}`, at: l.created_at ?? posts.find((p) => p.id === l.post_id)!.created_at, who: l.user?.display_name ?? "Quelqu'un", avatar: l.user?.avatar_url ?? null, post_id: l.post_id });
+      for (const c of (comments.data ?? []) as unknown as { id: string; post_id: string; body: string; created_at: string; author: Who }[])
+        out.push({ kind: "comment", id: `c-${c.id}`, at: c.created_at, who: c.author?.display_name ?? "Quelqu'un", avatar: c.author?.avatar_url ?? null, post_id: c.post_id, body: c.body });
+    }
+  }
+
+  return out.sort((a, b) => b.at.localeCompare(a.at));
+}

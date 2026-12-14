@@ -20,7 +20,7 @@
   --font-brand: var(--font-fraunces), ui-serif, Georgia, serif;
   --shadow-card: 0 1px 2px rgb(20 18 16 / 0.04), 0 6px 20px -10px rgb(20 18 16 / 0.14);
   --shadow-float: 0 16px 48px -16px rgb(20 18 16 / 0.4);
-  --animate-pop: pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+  --animate-pop: pop 0.2s ease-out;
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
@@ -59,4 +59,5 @@ input, textarea, select { font-size: 16px; }
 .text-gradient { background: linear-gradient(90deg, #ff8f6b, #ec4a2c 45%, #c8245c); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .bg-brand { background: linear-gradient(135deg, #ff8f6b 0%, #ec4a2c 45%, #c8245c 100%); }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes story-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }

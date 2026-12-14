@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Briefcase, Heart, Lock, Plus, QrCode, Sparkles, TrendingUp } from "lucide-react";
-import { AppFrame, Avatar, Button, Card, Sheet, Spinner, Tabs, cx } from "@/components/ui";
+import { Briefcase, Grid3x3, Heart, Lock, Plus, QrCode, Sparkles, TrendingUp } from "lucide-react";
+import { AppFrame, Avatar, Button, Card, Photo, Sheet, Spinner, Tabs, cx } from "@/components/ui";
 import { MiniBars, QualityBars } from "@/components/Charts";
 import { ReviewCard } from "@/components/ReviewCard";
 import { QrBadge } from "@/components/QrBadge";
 import { Field } from "@/components/AuthCard";
-import { addCareerStep, getEmployee, listFeedbacks, listFollows, listPublicReviews, setFollow } from "@/lib/api";
+import { addCareerStep, getEmployee, listFeedbacks, listFollows, listPostsByAuthor, listPublicReviews, setFollow } from "@/lib/api";
 import { euros, fullName, monthName } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import { computeStats, perDay } from "@/lib/stats";
-import type { CareerStep, Employee, Establishment, Feedback, PublicReview } from "@/lib/types";
+import type { CareerStep, Employee, Establishment, Feedback, Post, PublicReview } from "@/lib/types";
 
 type Loaded = { employee: Employee | null; establishment: Establishment | null; career: CareerStep[] };
 
@@ -23,7 +23,8 @@ export default function Profil({ id }: { id: string }) {
   const [data, setData] = useState<Loaded | null>(null);
   const [feedbacks, setFeedbacks] = useState<Feedback[] | null>(null);
   const [publicReviews, setPublicReviews] = useState<PublicReview[]>([]);
-  const [tab, setTab] = useState<"avis" | "parcours">("avis");
+  const [tab, setTab] = useState<"avis" | "posts" | "parcours">("avis");
+  const [posts, setPosts] = useState<Post[]>([]);
   const [qrOpen, setQrOpen] = useState(false);
   const [stepOpen, setStepOpen] = useState(false);
   const [following, setFollowing] = useState(false);
@@ -44,6 +45,10 @@ export default function Profil({ id }: { id: string }) {
     if (!privileged) return;
     listFeedbacks({ employeeId: id }).then(setFeedbacks);
   }, [privileged, id]);
+
+  useEffect(() => {
+    if (emp?.profile_id) listPostsByAuthor(emp.profile_id, user?.id ?? null).then(setPosts);
+  }, [emp?.profile_id, user?.id]);
 
   useEffect(() => {
     if (!user || !emp) return;
@@ -209,6 +214,7 @@ export default function Profil({ id }: { id: string }) {
         className="mt-6"
         items={[
           { key: "avis" as const, label: privileged ? "Tous les avis" : "Avis" },
+          { key: "posts" as const, label: `Publications${posts.length ? ` · ${posts.length}` : ""}` },
           { key: "parcours" as const, label: "Parcours" },
         ]}
         value={tab}
@@ -234,6 +240,39 @@ export default function Profil({ id }: { id: string }) {
             </p>
           )}
         </div>
+      ) : tab === "posts" ? (
+        posts.length === 0 ? (
+          <div className="mt-4 rounded-3xl border border-dashed border-sand p-8 text-center">
+            <Grid3x3 className="mx-auto size-8 text-muted" />
+            <p className="mt-2 text-pretty text-muted">Pas encore de publication.</p>
+            {isSelf && (
+              <Link href="/communaute#publier" className="mt-4 inline-block">
+                <Button>Publier une photo</Button>
+              </Link>
+            )}
+          </div>
+        ) : (
+          <div className="-mx-4 mt-3 grid grid-cols-3 gap-0.5 sm:mx-0 sm:overflow-hidden sm:rounded-2xl">
+            {posts.map((p) => (
+              <Link key={p.id} href={`/communaute#post-${p.id}`} className="relative aspect-square overflow-hidden bg-sand transition active:opacity-80">
+                {p.image_url ? (
+                  <Photo src={p.image_url} className="size-full" />
+                ) : (
+                  <div className="grid size-full place-items-center bg-ink p-2.5 text-center">
+                    <p className="line-clamp-4 text-pretty font-display text-[12px] font-bold leading-snug text-white">
+                      {p.review?.message ?? p.body}
+                    </p>
+                  </div>
+                )}
+                {p.likes > 0 && (
+                  <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 text-[11px] font-bold text-white drop-shadow">
+                    <Heart className="size-3 fill-white" /> <span className="tabular-nums">{p.likes}</span>
+                  </span>
+                )}
+              </Link>
+            ))}
+          </div>
+        )
       ) : (
         <Card className="mt-4 p-5">
           <ol className="relative grid gap-5 border-l-2 border-sand pl-5">

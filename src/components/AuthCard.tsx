@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Building2, ConciergeBell, Sparkles, Users } from "lucide-react";
-import { Button, DemoBanner, Logo, cx } from "@/components/ui";
+import { BackButton, Button, DemoBanner, Logo, cx } from "@/components/ui";
 import { homeFor, useSession } from "@/lib/session";
 import type { Role } from "@/lib/types";
 
@@ -72,7 +72,10 @@ export function AuthCard({ mode, role }: { mode: "signup" | "login"; role: Role 
     <>
       <DemoBanner />
       <div className="mx-auto grid min-h-[calc(100dvh-28px)] max-w-md content-start gap-6 px-4 py-6">
-        <Logo />
+        <div className="flex items-center gap-1">
+          <BackButton fallback="/" />
+          <Logo />
+        </div>
         <div>
           <h1 className="font-display text-[34px] font-extrabold tracking-tight leading-tight">
             {mode === "signup" ? "Créer mon compte" : "Bon retour parmi nous"}

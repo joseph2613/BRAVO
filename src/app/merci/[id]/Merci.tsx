@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Award, Check, Hand, Lightbulb, Lock, Smile, Star, Zap } from "lucide-react";
-import { Avatar, Burst, Button, Logo, Spinner, cx } from "@/components/ui";
+import { Avatar, BackButton, Burst, Button, Logo, Spinner, cx } from "@/components/ui";
 import { getEmployee, submitFeedback } from "@/lib/api";
 import { euros } from "@/lib/format";
 import { useSession } from "@/lib/session";
@@ -129,7 +129,10 @@ export default function Merci({ id }: { id: string }) {
           <div className="absolute left-1/2 top-24 -z-10 size-72 -translate-x-1/2 rounded-full bg-tomato/50 blur-[80px]" />
           <div className="absolute -right-20 top-0 -z-10 size-52 rounded-full bg-berry/40 blur-[70px]" />
           <div className="flex items-center justify-between">
-            <Logo light />
+            <div className="flex items-center gap-2">
+              <BackButton light fallback="/" />
+              <Logo light />
+            </div>
             {est && (
               <span className="max-w-[55%] truncate rounded-full bg-white/10 px-3 py-1.5 font-display text-[12px] font-bold text-white/85 ring-1 ring-white/10">
                 {est.name}

@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { Home, LayoutGrid, LogIn, Plus, Star, UserRound, X } from "lucide-react";
+import { motion } from "motion/react";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+import { ChevronLeft, Heart, Home, LayoutGrid, LogIn, Plus, ScanLine, Star, UserRound, X } from "lucide-react";
 import { initials } from "@/lib/format";
 import { useSession } from "@/lib/session";
 
-export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+export const cn = (...c: ClassValue[]) => twMerge(clsx(c));
+export const cx = cn;
 
 /* ---------- Marque Hapicy ---------- */
 /** Icône de l'app : un smiley inspiré des pin's des années 80, en version moderne et sobre. */
@@ -136,14 +140,41 @@ export function Card({ children, className }: { children: React.ReactNode; class
   return <div className={cx("rounded-3xl bg-paper shadow-card", className)}>{children}</div>;
 }
 
+/** Écran de chargement : squelette de la page (plutôt qu'une roue qui tourne). */
 export function Spinner({ label = "Chargement…" }: { label?: string }) {
   return (
-    <div className="grid min-h-[40vh] place-items-center text-muted" role="status">
-      <div className="flex flex-col items-center gap-3">
-        <HapicyMark plain className="size-10 animate-spin [animation-duration:3s]" />
-        <span className="text-sm">{label}</span>
+    <div className="grid gap-4 py-2" role="status" aria-label={label}>
+      <div className="flex items-center gap-3">
+        <Skel className="size-12 rounded-full" />
+        <div className="grid flex-1 gap-2">
+          <Skel className="h-3.5 w-1/2" />
+          <Skel className="h-3 w-1/3" />
+        </div>
       </div>
+      <Skel className="aspect-[4/3] w-full rounded-3xl" />
+      <Skel className="h-3.5 w-4/5" />
+      <Skel className="h-3.5 w-3/5" />
     </div>
+  );
+}
+export function Skel({ className }: { className?: string }) {
+  return <div className={cn("animate-pulse rounded-xl bg-sand/70", className)} />;
+}
+
+/** Flèche retour : revient à l'écran précédent, ou à `fallback` si on arrive directement sur la page. */
+export function BackButton({ fallback = "/communaute", light = false }: { fallback?: string; light?: boolean }) {
+  const router = useRouter();
+  return (
+    <button
+      onClick={() => (window.history.length > 1 ? router.back() : router.push(fallback))}
+      aria-label="Retour"
+      className={cn(
+        "-ml-2 grid size-10 shrink-0 place-items-center rounded-full transition active:scale-90",
+        light ? "bg-white/10 text-white hover:bg-white/20" : "hover:bg-sand/60",
+      )}
+    >
+      <ChevronLeft className="size-7" strokeWidth={2.4} />
+    </button>
   );
 }
 
@@ -173,12 +204,13 @@ export function Tabs<T extends string>({
           )}
         >
           {t.label}
-          <span
-            className={cx(
-              "absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-ink transition-opacity",
-              value === t.key ? "opacity-100" : "opacity-0",
-            )}
-          />
+          {value === t.key && (
+            <motion.span
+              layoutId={`tab-${items.map((i) => i.key).join("")}`}
+              transition={{ type: "spring", stiffness: 500, damping: 40 }}
+              className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-ink"
+            />
+          )}
         </button>
       ))}
     </div>
@@ -368,22 +400,45 @@ function NavItem({ href, label, icon, active }: { href: string; label: string; i
       aria-current={active ? "page" : undefined}
       className={cx("flex h-full flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold transition", active ? "text-ink" : "text-ink/45")}
     >
-      <span className={cx("grid place-items-center", active && "[&_svg]:stroke-[2.4]")}>{icon}</span>
+      <motion.span
+        animate={{ scale: active ? 1.08 : 1 }}
+        transition={{ duration: 0.15, ease: "easeOut" }}
+        className={cx("grid place-items-center", active && "[&_svg]:stroke-[2.4]")}
+      >
+        {icon}
+      </motion.span>
       {label}
     </Link>
   );
 }
 
 /* ---------- Barre du haut ---------- */
+const ROOTS = ["/", "/communaute", "/dashboard"];
 export function TopBar({ right, title }: { right?: React.ReactNode; title?: string }) {
   const { user } = useSession();
+  const path = usePathname() ?? "/";
+  const canGoBack = !ROOTS.includes(path.replace(/\/$/, "") || "/");
   return (
-    <header className="sticky top-0 z-30 border-b border-sand/70 bg-cream/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
-        {title ? <span className="truncate font-display text-[19px] font-extrabold tracking-tight">{title}</span> : <Logo />}
-        <div className="flex items-center gap-2">
+    <header className="sticky top-0 z-30 border-b border-sand/70 bg-cream/90 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4">
+        <div className="flex min-w-0 items-center gap-1">
+          {canGoBack && <BackButton />}
+          {title ? <span className="truncate font-display text-[19px] font-extrabold">{title}</span> : <Logo />}
+        </div>
+        <div className="flex items-center gap-1">
           {right}
-          <nav className="hidden items-center gap-1 md:flex">
+          {path.startsWith("/communaute") && (
+            <>
+              <Link href="/scanner" aria-label="Scanner un QR code" className="grid size-10 place-items-center rounded-full hover:bg-sand/60 md:hidden">
+                <ScanLine className="size-6" />
+              </Link>
+              <Link href="/activite" aria-label="Activité" className="relative grid size-10 place-items-center rounded-full hover:bg-sand/60">
+                <Heart className="size-6" />
+                {user && <span className="absolute right-2 top-2 size-2.5 rounded-full bg-tomato ring-2 ring-cream" />}
+              </Link>
+            </>
+          )}
+          <nav className="ml-1 hidden items-center gap-1 md:flex">
             <TopLink href="/communaute">Fil</TopLink>
             {user?.role === "professionnel" && <TopLink href="/moi">Mon profil</TopLink>}
             {user?.role === "restaurateur" && <TopLink href="/dashboard">Mon établissement</TopLink>}
