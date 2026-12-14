@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Briefcase, Heart, Lock, Plus, QrCode, Sparkles, TrendingUp } from "lucide-react";
-import { AppFrame, Avatar, Button, Card, Sheet, Spinner, cx } from "@/components/ui";
+import { AppFrame, Avatar, Button, Card, Sheet, Spinner, Tabs, cx } from "@/components/ui";
 import { MiniBars, QualityBars } from "@/components/Charts";
 import { ReviewCard } from "@/components/ReviewCard";
 import { QrBadge } from "@/components/QrBadge";
@@ -64,7 +64,7 @@ export default function Profil({ id }: { id: string }) {
     return (
       <AppFrame>
         <Card className="p-6 text-center">
-          <h1 className="font-display text-2xl font-semibold">Profil introuvable</h1>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight">Profil introuvable</h1>
           <Link href="/communaute" className="mt-4 inline-block font-semibold underline">Retour à la communauté</Link>
         </Card>
       </AppFrame>
@@ -81,97 +81,121 @@ export default function Profil({ id }: { id: string }) {
     await setFollow(user.id, emp!.profile_id ? { profile: emp!.profile_id } : { establishment: emp!.establishment_id }, next);
   }
 
-  return (
-    <AppFrame>
-      {/* ---------- En-tête du profil ---------- */}
-      <section className="relative overflow-hidden rounded-[32px] bg-paper shadow-card">
-        <div className="relative h-28 overflow-hidden bg-night">
-          <div className="absolute -left-10 -top-16 size-56 rounded-full bg-tomato/60 blur-3xl" />
-          <div className="absolute right-0 top-0 size-40 rounded-full bg-coral/30 blur-3xl" />
-        </div>
-        <div className="px-5 pb-5">
-          <div className="-mt-12 flex items-end justify-between">
-            <Avatar name={name} src={emp.photo_url} size={96} ring />
-            <div className="flex gap-2">
-              {isSelf ? (
-                <Button variant="ghost" className="min-h-10 px-4 text-sm" onClick={() => setQrOpen(true)}>
-                  <QrCode className="size-4" /> Mon QR code
-                </Button>
-              ) : (
-                <>
-                  <Button variant={following ? "ghost" : "dark"} className="min-h-10 px-4 text-sm" onClick={toggleFollow}>
-                    {following ? "Suivi·e" : "Suivre"}
-                  </Button>
-                  <Link href={`/merci/${emp.id}`}>
-                    <Button className="min-h-10 px-4 text-sm">
-                      <Heart className="size-4" /> Dire bravo
-                    </Button>
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-          <h1 className="mt-3 font-display text-[30px] font-semibold leading-tight">{name}</h1>
-          <p className="text-[15px] text-ink/75">
-            {emp.job_title}
-            {est && (
-              <>
-                {" "}chez <b className="font-semibold text-ink">{est.name}</b>
-                {est.city ? `, ${est.city}` : ""}
-              </>
-            )}
-          </p>
-          {since && <p className="mt-0.5 text-[13px] text-muted">En poste depuis {since}</p>}
+  const statItems = privileged
+    ? [
+        { v: String(stats.count), l: "bravos" },
+        { v: stats.count ? stats.avg.toFixed(1).replace(".", ",") : "–", l: "note" },
+        { v: stats.count ? `${stats.recommend}%` : "–", l: "recommandent" },
+      ]
+    : [
+        { v: String(publicReviews.length), l: "avis" },
+        { v: String(data.career.length + 1), l: "établissements" },
+        { v: String(new Date().getFullYear() - Math.min(...[emp.started_at ? +emp.started_at.slice(0, 4) : new Date().getFullYear(), ...data.career.map((c) => c.start_year ?? 9999)])), l: "ans de métier" },
+      ];
+  const highlights = (privileged ? stats.qualities : publicQualities).filter((q) => q.count > 0);
 
-          {/* Chiffres clés */}
-          <div className="mt-5 grid grid-cols-3 divide-x divide-sand rounded-2xl bg-cream py-3 text-center">
-            {privileged ? (
-              <>
-                <Stat value={stats.count ? stats.avg.toFixed(1).replace(".", ",") : "–"} label="Note moyenne" />
-                <Stat value={String(stats.count)} label="Expériences" />
-                <Stat value={stats.count ? `${stats.recommend} %` : "–"} label="Recommandent" />
-              </>
-            ) : (
-              <>
-                <Stat value={String(publicReviews.length)} label="Avis publics" />
-                <Stat value={String(data.career.length + 1)} label="Établissements" />
-                <Stat value={publicQualities[0]?.count ? publicQualities[0].label : "–"} label="Point fort" small />
-              </>
-            )}
+  return (
+    <AppFrame title={emp.first_name.toLowerCase() + (emp.last_name ? "." + emp.last_name.toLowerCase() : "")}>
+      {/* ---------- En-tête façon profil social ---------- */}
+      <section className="animate-rise">
+        <div className="flex items-center gap-5">
+          <Avatar name={name} src={emp.photo_url} size={88} story />
+          <div className="grid flex-1 grid-cols-3 text-center">
+            {statItems.map((s) => (
+              <div key={s.l}>
+                <p className="font-display text-[20px] font-extrabold leading-tight tracking-tight">{s.v}</p>
+                <p className="text-[12.5px] text-muted">{s.l}</p>
+              </div>
+            ))}
           </div>
-          {isBoss && !isSelf && (
-            <p className="mt-3 rounded-2xl bg-blush/70 px-3 py-2 text-[12.5px] text-tomato-dark">
-              Vue patron : les notes sont un repère, jamais un critère seul de sanction ou de rémunération.
-            </p>
+        </div>
+        <h1 className="mt-3 font-display text-[17px] font-extrabold">{name}</h1>
+        <p className="text-[14.5px] leading-snug">
+          {emp.job_title}
+          {est && (
+            <>
+              {" "}chez <b className="font-semibold">{est.name}</b>
+              {est.city ? ` · ${est.city}` : ""}
+            </>
+          )}
+        </p>
+        {since && <p className="text-[13.5px] text-muted">En poste depuis {since}</p>}
+
+        <div className="mt-4 flex gap-2">
+          {isSelf ? (
+            <>
+              <Button variant="ghost" className="min-h-10 flex-1 rounded-xl text-sm" onClick={() => setQrOpen(true)}>
+                <QrCode className="size-4" /> Mon QR code
+              </Button>
+              <Link href="/communaute#publier" className="flex-1">
+                <Button variant="ghost" className="min-h-10 w-full rounded-xl text-sm">
+                  <Plus className="size-4" /> Publier
+                </Button>
+              </Link>
+            </>
+          ) : (
+            <>
+              <Button variant={following ? "ghost" : "primary"} className="min-h-10 flex-1 rounded-xl text-sm" onClick={toggleFollow}>
+                {following ? "Suivi·e" : "Suivre"}
+              </Button>
+              <Link href={`/merci/${emp.id}`} className="flex-1">
+                <Button variant="ghost" className="min-h-10 w-full rounded-xl text-sm">
+                  <Heart className="size-4" /> Dire bravo
+                </Button>
+              </Link>
+            </>
           )}
         </div>
+
+        {/* Points forts, façon "à la une" */}
+        {highlights.length > 0 && (
+          <div className="no-scrollbar -mx-4 mt-5 flex gap-4 overflow-x-auto px-4">
+            {highlights.map((q, i) => (
+              <div key={q.key} className="flex w-[68px] shrink-0 flex-col items-center gap-1.5">
+                <span className={cx("grid size-[64px] place-items-center rounded-full p-[3px]", i === 0 ? "ring-story" : "bg-sand")}>
+                  <span className="grid size-full place-items-center rounded-full border-2 border-paper bg-paper font-display text-[15px] font-extrabold">
+                    {q.pct}%
+                  </span>
+                </span>
+                <span className="w-full truncate text-center text-[11.5px] font-medium">{q.label}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {isBoss && !isSelf && (
+          <p className="mt-4 rounded-2xl bg-blush px-3.5 py-2.5 text-[12.5px] text-tomato-dark">
+            Vue responsable : les notes sont un repère, jamais un critère seul de sanction ou de rémunération.
+          </p>
+        )}
       </section>
 
       {/* ---------- Pourboires (visibles par l'employé seulement) ---------- */}
       {isSelf && (
-        <section className="relative mt-4 overflow-hidden rounded-[32px] bg-night p-5 text-white shadow-float">
-          <div className="absolute -right-10 -top-10 size-40 rounded-full bg-tomato/40 blur-3xl" />
-          <div className="relative flex items-start justify-between">
-            <div>
-              <p className="text-[13px] text-white/60">Mes pourboires · {monthName()}</p>
-              <p className="mt-1 font-display text-[44px] font-semibold leading-none">{euros(stats.tipsMonth)}</p>
-              <p className="mt-2 flex items-center gap-1 text-[13px] text-white/70">
-                <TrendingUp className="size-4 text-coral" /> {stats.monthCount} bravos ce mois · {euros(stats.tipsTotal)} au total
-              </p>
-            </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/80">
-              <Lock className="size-3" /> Visible par vous seul
+        <section className="relative mt-6 overflow-hidden rounded-[28px] bg-night p-5 text-white shadow-float">
+          <div className="absolute -right-16 -top-16 size-52 rounded-full bg-tomato/45 blur-3xl" />
+          <div className="absolute -bottom-20 left-10 size-44 rounded-full bg-berry/35 blur-3xl" />
+          <div className="relative flex items-center justify-between">
+            <p className="font-display text-[13px] font-bold text-white/60">Pourboires · {monthName()}</p>
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/80">
+              <Lock className="size-3" /> Vous seul
             </span>
           </div>
+          <p className="relative mt-2 font-display text-[52px] font-extrabold leading-none tracking-tight">{euros(stats.tipsMonth)}</p>
+          <p className="relative mt-2 flex items-center gap-1.5 text-[13px] text-white/70">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#3fbf7f]/20 px-2 py-0.5 font-semibold text-[#7ee2ad]">
+              <TrendingUp className="size-3.5" /> {stats.monthCount} bravos
+            </span>
+            {euros(stats.tipsTotal)} depuis le début
+          </p>
           <div className="relative mt-5">
-            <MiniBars data={days} value="tips" dark />
+            <MiniBars data={days} value="tips" dark height={70} />
           </div>
         </section>
       )}
 
       {/* ---------- Qualités ---------- */}
       <Card className="mt-4 p-5">
-        <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
+        <h2 className="flex items-center gap-2 font-display text-[17px] font-extrabold">
           <Sparkles className="size-4 text-tomato" />
           {isSelf ? "Ce que les clients aiment chez vous" : `Ce que les clients aiment chez ${emp.first_name}`}
         </h2>
@@ -181,22 +205,15 @@ export default function Profil({ id }: { id: string }) {
       </Card>
 
       {/* ---------- Onglets ---------- */}
-      <div className="mt-6 flex gap-1 rounded-full bg-sand/60 p-1" role="tablist">
-        {(["avis", "parcours"] as const).map((t) => (
-          <button
-            key={t}
-            role="tab"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
-            className={cx(
-              "min-h-10 flex-1 rounded-full text-sm font-semibold transition",
-              tab === t ? "bg-paper shadow-card" : "text-ink/60",
-            )}
-          >
-            {t === "avis" ? (privileged ? "Historique des avis" : "Avis") : "Parcours"}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        className="mt-6"
+        items={[
+          { key: "avis" as const, label: privileged ? "Tous les avis" : "Avis" },
+          { key: "parcours" as const, label: "Parcours" },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
 
       {tab === "avis" ? (
         <div className="mt-4 grid gap-3">
@@ -262,15 +279,6 @@ export default function Profil({ id }: { id: string }) {
         }}
       />
     </AppFrame>
-  );
-}
-
-function Stat({ value, label, small }: { value: string; label: string; small?: boolean }) {
-  return (
-    <div className="px-1">
-      <p className={cx("font-display font-semibold leading-tight", small ? "truncate text-[17px] leading-[30px]" : "text-[26px]")}>{value}</p>
-      <p className="text-[12px] text-muted">{label}</p>
-    </div>
   );
 }
 

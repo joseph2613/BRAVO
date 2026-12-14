@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Check, Lock, Star } from "lucide-react";
+import { Award, Check, Hand, Lightbulb, Lock, Smile, Star, Zap } from "lucide-react";
 import { Avatar, Burst, Button, Logo, Spinner, cx } from "@/components/ui";
 import { getEmployee, submitFeedback } from "@/lib/api";
 import { euros } from "@/lib/format";
@@ -19,7 +19,7 @@ export default function Merci({ id }: { id: string }) {
   const [qualities, setQualities] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [clientName, setClientName] = useState("");
-  const [tip, setTip] = useState<number>(500);
+  const [tip, setTip] = useState<number>(1000);
   const [custom, setCustom] = useState("");
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -74,210 +74,223 @@ export default function Merci({ id }: { id: string }) {
 
   if (done) {
     return (
-      <div className="relative mx-auto grid min-h-dvh max-w-md content-center gap-6 overflow-hidden px-6 py-10 text-center">
+      <div className="relative grid min-h-dvh place-items-center overflow-hidden bg-brand px-6 py-10 text-center text-white">
         <Confetti />
-        <div className="relative mx-auto">
-          <Avatar name={`${emp.first_name} ${emp.last_name ?? ""}`} src={emp.photo_url} size={112} ring />
-          <span className="absolute -bottom-1 -right-1 grid size-10 animate-pop place-items-center rounded-full bg-tomato text-white ring-4 ring-cream">
-            <Check className="size-5" strokeWidth={3} />
-          </span>
-        </div>
-        <div>
-          <h1 className="font-display text-[40px] font-semibold leading-none">Merci !</h1>
-          <p className="mt-3 text-[17px] text-ink/80">
-            {emp.first_name} va recevoir votre bravo{tipCents > 0 && <> et votre pourboire de <b>{euros(tipCents, tipCents % 100 !== 0)}</b></>}.
-          </p>
-          {tipCents > 0 && (
-            <p className="mx-auto mt-3 max-w-xs rounded-2xl bg-paper px-4 py-3 text-[13px] text-muted">
-              {demo
-                ? "Démo : aucun paiement n'est effectué."
-                : "Le paiement en ligne (Stripe) arrive bientôt : votre pourboire est enregistré, aucun montant n'a été débité."}
+        <div className="relative mx-auto grid w-full max-w-sm gap-7">
+          <div className="relative mx-auto">
+            <span className="block rounded-full bg-white/25 p-1.5">
+              <Avatar name={`${emp.first_name} ${emp.last_name ?? ""}`} src={emp.photo_url} size={112} />
+            </span>
+            <span className="absolute -bottom-1 -right-1 grid size-11 animate-pop place-items-center rounded-full bg-white text-tomato shadow-float">
+              <Check className="size-6" strokeWidth={3.2} />
+            </span>
+          </div>
+          <div>
+            <h1 className="font-display text-[56px] font-extrabold leading-none tracking-tight">Merci !</h1>
+            <p className="mt-4 text-[18px] font-medium leading-snug text-white/90">
+              {emp.first_name} va recevoir votre bravo
+              {tipCents > 0 && (
+                <>
+                  {" "}et votre pourboire de <b className="text-white">{euros(tipCents, tipCents % 100 !== 0)}</b>
+                </>
+              )}
+              .
             </p>
-          )}
+            {tipCents > 0 && (
+              <p className="mx-auto mt-4 max-w-xs rounded-2xl bg-black/15 px-4 py-3 text-[13px] text-white/85 backdrop-blur">
+                {demo
+                  ? "Démo : aucun paiement n'est effectué."
+                  : "Le paiement en ligne (Stripe) arrive bientôt : votre pourboire est enregistré, aucun montant n'a été débité."}
+              </p>
+            )}
+          </div>
+          <div className="grid gap-2.5">
+            <Link href="/inscription?role=membre">
+              <Button variant="white" className="h-14 w-full">
+                Suivre {emp.first_name} sur bravo
+              </Button>
+            </Link>
+            <Link href="/communaute" className="py-2 font-display text-[15px] font-bold text-white/90">
+              Voir la communauté
+            </Link>
+          </div>
         </div>
-        <div className="grid gap-2">
-          <Link href="/inscription?role=membre">
-            <Button className="w-full">Suivre {emp.first_name} sur bravo</Button>
-          </Link>
-          <Link href="/communaute">
-            <Button variant="ghost" className="w-full">Voir la communauté</Button>
-          </Link>
-        </div>
-        <p className="text-[12px] text-muted">Aucun compte n&apos;est nécessaire pour dire bravo.</p>
       </div>
     );
   }
 
+  const ICONS: Record<string, typeof Smile> = { accueil: Hand, sourire: Smile, conseil: Lightbulb, rapidite: Zap, professionnalisme: Award };
+
   return (
-    <div className="mx-auto min-h-dvh max-w-md pb-40">
-      {/* ---------- En-tête ---------- */}
-      <div className="relative isolate overflow-hidden rounded-b-[40px] bg-night px-6 pb-8 pt-5 text-center text-white">
-        <div className="absolute -right-16 -top-20 -z-10 size-64 rounded-full bg-tomato/50 blur-3xl" />
-        <div className="flex items-center justify-between">
-          <Logo light />
-          {est && <span className="rounded-full bg-white/10 px-3 py-1 text-[12px] font-medium text-white/80">{est.name}</span>}
-        </div>
-        <div className="mt-6 inline-block animate-pop">
-          <Avatar name={`${emp.first_name} ${emp.last_name ?? ""}`} src={emp.photo_url} size={96} />
-        </div>
-        <p className="mt-4 text-[14px] text-white/70">Vous venez d&apos;être servi par</p>
-        <h1 className="font-display text-[44px] font-semibold leading-tight">{emp.first_name}</h1>
-        <p className="text-[14px] text-white/60">
-          {emp.job_title}
-          {est?.city ? ` · ${est.city}` : ""}
-        </p>
-      </div>
-
-      <div className="grid gap-7 px-5 pt-7">
-        {/* ---------- Note ---------- */}
-        <section>
-          <h2 className="text-center font-display text-xl font-semibold">Comment était le service ?</h2>
-          <div className="mt-4 flex justify-center gap-1.5" role="radiogroup" aria-label="Note sur 5">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <button
-                key={i}
-                role="radio"
-                aria-checked={rating === i}
-                aria-label={`${i} étoile${i > 1 ? "s" : ""}`}
-                onClick={() => setRating(i)}
-                className="grid size-14 place-items-center rounded-2xl transition active:scale-90"
-              >
-                <Star
-                  key={`${i}-${rating >= i}`}
-                  className={cx(
-                    "size-11 transition",
-                    i <= rating ? "animate-pop fill-tomato text-tomato" : "fill-sand/40 text-sand",
-                  )}
-                  strokeWidth={1.5}
-                />
-              </button>
-            ))}
-          </div>
-          <p className="mt-1 h-6 text-center text-[15px] font-semibold text-tomato">{MOODS[rating]}</p>
-        </section>
-
-        {/* ---------- Qualités ---------- */}
-        <section>
-          <h2 className="font-display text-lg font-semibold">Qu&apos;avez-vous apprécié ?</h2>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {QUALITIES.map((q) => {
-              const on = qualities.includes(q.key);
-              return (
-                <button
-                  key={q.key}
-                  aria-pressed={on}
-                  onClick={() => setQualities(on ? qualities.filter((x) => x !== q.key) : [...qualities, q.key])}
-                  className={cx(
-                    "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-[15px] font-medium transition active:scale-95",
-                    on ? "border-night bg-night text-white" : "border-sand bg-paper text-ink/80",
-                  )}
-                >
-                  {on && <Check className="size-4 text-coral" strokeWidth={3} />}
-                  {q.label}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* ---------- Message ---------- */}
-        <section>
-          <h2 className="font-display text-lg font-semibold">
-            Un mot pour {emp.first_name} ? <span className="text-sm font-normal text-muted">(facultatif)</span>
-          </h2>
-          <textarea
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            maxLength={500}
-            rows={3}
-            placeholder={`Merci ${emp.first_name}, …`}
-            className="mt-3 w-full rounded-3xl border border-sand bg-paper px-4 py-3 outline-none placeholder:text-muted/60 focus:border-ink"
-          />
-          <input
-            value={clientName}
-            onChange={(e) => setClientName(e.target.value)}
-            maxLength={40}
-            placeholder="Votre prénom (facultatif)"
-            className="mt-2 w-full rounded-full border border-sand bg-paper px-4 py-3 outline-none placeholder:text-muted/60 focus:border-ink"
-          />
-          {canShare && (
-            <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-2xl bg-sage/70 p-3 text-[14px]">
-              <input
-                type="checkbox"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-                className="mt-0.5 size-5 accent-[#4f6b4a]"
-              />
-              <span>J&apos;accepte que mon message soit affiché sur le profil public de {emp.first_name}.</span>
-            </label>
-          )}
-        </section>
-
-        {/* ---------- Pourboire ---------- */}
-        <section>
-          <h2 className="font-display text-lg font-semibold">Laisser un pourboire</h2>
-          <div className="mt-3 grid grid-cols-4 gap-2">
-            {TIPS.map((t) => (
-              <button
-                key={t}
-                aria-pressed={tip === t}
-                onClick={() => setTip(t)}
-                className={cx(
-                  "min-h-14 rounded-2xl border text-[16px] font-semibold transition active:scale-95",
-                  tip === t ? "border-tomato bg-tomato text-white shadow-[0_8px_20px_-10px_rgb(214_63_41/0.8)]" : "border-sand bg-paper",
-                )}
-              >
-                {t === 0 ? <span className="text-[13px]">Pas cette fois</span> : euros(t)}
-              </button>
-            ))}
-          </div>
-          <button
-            aria-pressed={tip === -1}
-            onClick={() => setTip(-1)}
-            className={cx(
-              "mt-2 flex min-h-12 w-full items-center gap-2 rounded-2xl border px-4 text-left transition",
-              tip === -1 ? "border-tomato bg-blush" : "border-sand bg-paper",
-            )}
-          >
-            <span className="font-semibold">Autre montant</span>
-            {tip === -1 && (
-              <span className="ml-auto flex items-center gap-1">
-                <input
-                  autoFocus
-                  inputMode="decimal"
-                  value={custom}
-                  onChange={(e) => setCustom(e.target.value.replace(/[^\d.,]/g, ""))}
-                  placeholder="0"
-                  aria-label="Montant en euros"
-                  className="w-20 rounded-xl border border-sand bg-paper px-2 py-1.5 text-right outline-none"
-                />
-                €
+    <div className="min-h-dvh bg-night">
+      <div className="mx-auto max-w-md">
+        {/* ---------- En-tête sombre ---------- */}
+        <div className="relative isolate overflow-hidden px-6 pb-14 pt-5 text-center text-white">
+          <div className="absolute left-1/2 top-24 -z-10 size-72 -translate-x-1/2 rounded-full bg-tomato/50 blur-[80px]" />
+          <div className="absolute -right-20 top-0 -z-10 size-52 rounded-full bg-berry/40 blur-[70px]" />
+          <div className="flex items-center justify-between">
+            <Logo light />
+            {est && (
+              <span className="max-w-[55%] truncate rounded-full bg-white/10 px-3 py-1.5 font-display text-[12px] font-bold text-white/85 ring-1 ring-white/10">
+                {est.name}
               </span>
             )}
-          </button>
-          <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-muted">
-            <Lock className="size-3.5" /> Paiement par carte via Stripe (bientôt). Votre pourboire est destiné à {emp.first_name}.
+          </div>
+          <div className="mt-8 inline-block animate-pop">
+            <Avatar name={`${emp.first_name} ${emp.last_name ?? ""}`} src={emp.photo_url} size={104} story />
+          </div>
+          <p className="mt-4 text-[14px] font-medium text-white/60">Vous venez d&apos;être servi par</p>
+          <h1 className="font-display text-[52px] font-extrabold leading-[1.05] tracking-tight">{emp.first_name}</h1>
+          <p className="mt-1 text-[14px] text-white/55">
+            {emp.job_title}
+            {est?.city ? ` · ${est.city}` : ""}
           </p>
-        </section>
+        </div>
 
-        {error && <p className="rounded-2xl bg-blush px-4 py-3 text-sm text-tomato-dark">{error}</p>}
-        <p className="text-center text-[12px] text-muted">
-          Sans inscription · Les notes ne servent jamais seules à évaluer un salarié ·{" "}
-          <Link href="/conditions" className="underline">Conditions</Link>
-        </p>
+        {/* ---------- Feuille blanche ---------- */}
+        <div className="-mt-8 grid gap-8 rounded-t-[36px] bg-cream px-5 pb-44 pt-7">
+          <section>
+            <h2 className="text-center font-display text-[20px] font-extrabold tracking-tight">Comment était le service ?</h2>
+            <div className="mt-4 flex justify-center gap-1" role="radiogroup" aria-label="Note sur 5">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <button
+                  key={i}
+                  role="radio"
+                  aria-checked={rating === i}
+                  aria-label={`${i} étoile${i > 1 ? "s" : ""}`}
+                  onClick={() => setRating(i)}
+                  className="grid size-[60px] place-items-center rounded-2xl transition active:scale-90"
+                >
+                  <Star
+                    key={`${i}-${rating >= i}`}
+                    className={cx("size-12 transition", i <= rating ? "animate-pop fill-amber text-amber drop-shadow-[0_4px_10px_rgb(255_181_71/0.6)]" : "fill-sand text-sand")}
+                    strokeWidth={1.2}
+                  />
+                </button>
+              ))}
+            </div>
+            <p className="mt-1 h-6 text-center font-display text-[15px] font-bold text-tomato">{MOODS[rating]}</p>
+          </section>
+
+          <section>
+            <h2 className="font-display text-[17px] font-extrabold tracking-tight">Ce que vous avez aimé</h2>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {QUALITIES.map((q, idx) => {
+                const on = qualities.includes(q.key);
+                const Icon = ICONS[q.key];
+                return (
+                  <button
+                    key={q.key}
+                    aria-pressed={on}
+                    onClick={() => setQualities(on ? qualities.filter((x) => x !== q.key) : [...qualities, q.key])}
+                    className={cx(
+                      "flex min-h-14 items-center gap-2.5 rounded-2xl px-3.5 text-left font-display text-[14.5px] font-bold transition active:scale-[0.97]",
+                      idx === 4 && "col-span-2",
+                      on ? "bg-ink text-white" : "bg-paper text-ink shadow-card",
+                    )}
+                  >
+                    <span className={cx("grid size-8 place-items-center rounded-xl", on ? "bg-white/15 text-coral" : "bg-blush text-tomato")}>
+                      <Icon className="size-[18px]" />
+                    </span>
+                    {q.label}
+                    {on && <Check className="ml-auto size-4 text-coral" strokeWidth={3} />}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="rounded-[28px] bg-paper p-5 shadow-card">
+            <h2 className="text-center font-display text-[15px] font-bold text-muted">Pourboire pour {emp.first_name}</h2>
+            <p className="mt-1 text-center font-display text-[56px] font-extrabold leading-none tracking-tight tabular-nums">
+              {tip === -1 ? (
+                <span className="inline-flex items-baseline justify-center">
+                  <input
+                    autoFocus
+                    inputMode="decimal"
+                    value={custom}
+                    onChange={(e) => setCustom(e.target.value.replace(/[^\d.,]/g, "").slice(0, 6))}
+                    placeholder="0"
+                    aria-label="Montant en euros"
+                    className="w-[3.2ch] bg-transparent text-center outline-none placeholder:text-sand"
+                    style={{ fontSize: "inherit" }}
+                  />
+                  <span>€</span>
+                </span>
+              ) : (
+                euros(tipCents)
+              )}
+            </p>
+            <div className="mt-5 grid grid-cols-5 gap-1.5">
+              {[...TIPS, -1].map((t) => (
+                <button
+                  key={t}
+                  aria-pressed={tip === t}
+                  onClick={() => setTip(t)}
+                  className={cx(
+                    "min-h-12 rounded-2xl font-display text-[14px] font-bold transition active:scale-95",
+                    tip === t ? "bg-tomato text-white" : "bg-cream text-ink",
+                  )}
+                >
+                  {t === 0 ? "0 €" : t === -1 ? "Autre" : euros(t)}
+                </button>
+              ))}
+            </div>
+            <p className="mt-4 flex items-center justify-center gap-1.5 text-[12px] text-muted">
+              <Lock className="size-3.5" /> Paiement par carte via Stripe (bientôt)
+            </p>
+          </section>
+
+          <section>
+            <h2 className="font-display text-[17px] font-extrabold tracking-tight">
+              Un mot pour {emp.first_name} <span className="font-sans text-sm font-normal text-muted">(facultatif)</span>
+            </h2>
+            <textarea
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              maxLength={500}
+              rows={3}
+              placeholder={`Merci ${emp.first_name}, …`}
+              className="mt-3 w-full rounded-2xl bg-paper px-4 py-3.5 shadow-card outline-none placeholder:text-muted/60 focus:ring-2 focus:ring-ink"
+            />
+            <input
+              value={clientName}
+              onChange={(e) => setClientName(e.target.value)}
+              maxLength={40}
+              placeholder="Votre prénom (facultatif)"
+              className="mt-2 w-full rounded-2xl bg-paper px-4 py-3.5 shadow-card outline-none placeholder:text-muted/60 focus:ring-2 focus:ring-ink"
+            />
+            {canShare && (
+              <label className="mt-3 flex cursor-pointer items-center gap-3 rounded-2xl bg-sage p-3.5 text-[14px]">
+                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="size-5 shrink-0 accent-[#3f6b45]" />
+                <span>J&apos;accepte que mon message soit affiché sur le profil public de {emp.first_name}.</span>
+              </label>
+            )}
+          </section>
+
+          {error && <p className="rounded-2xl bg-blush px-4 py-3 text-sm text-tomato-dark">{error}</p>}
+          <p className="text-center text-[12px] leading-relaxed text-muted">
+            Sans inscription · Les notes ne servent jamais seules à évaluer un salarié ·{" "}
+            <Link href="/conditions" className="underline">
+              Conditions
+            </Link>
+          </p>
+        </div>
       </div>
 
       {/* ---------- Bouton fixe ---------- */}
-      <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-cream via-cream to-cream/0 px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-6">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-sand/70 bg-paper/90 px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl">
         <div className="mx-auto max-w-md">
-          <Button className="h-14 w-full text-[16px]" disabled={!rating || busy} onClick={send}>
-            {busy
-              ? "Envoi…"
-              : !rating
-                ? "Choisissez une note"
-                : tipCents > 0
-                  ? `Envoyer mon bravo · ${euros(tipCents, tipCents % 100 !== 0)}`
-                  : "Envoyer mon bravo"}
+          <Button variant="dark" className="h-14 w-full rounded-2xl text-[16px]" disabled={!rating || busy} onClick={send}>
+            {busy ? (
+              "Envoi…"
+            ) : !rating ? (
+              "Choisissez une note pour continuer"
+            ) : (
+              <>
+                <Burst className="size-5 text-coral" /> Envoyer mon bravo{tipCents > 0 ? ` · ${euros(tipCents, tipCents % 100 !== 0)}` : ""}
+              </>
+            )}
           </Button>
         </div>
       </div>
@@ -286,7 +299,7 @@ export default function Merci({ id }: { id: string }) {
 }
 
 function Confetti() {
-  const colors = ["#d63f29", "#ff8a6f", "#f3c67a", "#4f6b4a", "#1c1814"];
+  const colors = ["#ffffff", "#ffb547", "#141210", "#ffd9cc", "#ffe6b8"];
   return (
     <div className="pointer-events-none absolute left-1/2 top-[34%] -z-0" aria-hidden>
       {Array.from({ length: 26 }).map((_, i) => {

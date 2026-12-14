@@ -22,7 +22,7 @@ export function ReviewCard({
   const [hidden, setHidden] = useState(full.hidden ?? false);
   const [reported, setReported] = useState(false);
   return (
-    <article className={cx("rounded-3xl border border-sand/70 bg-paper p-4", hidden && "opacity-55")}>
+    <article className={cx("rounded-3xl bg-paper p-4 shadow-card", hidden && "opacity-55")}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Stars value={r.rating} />

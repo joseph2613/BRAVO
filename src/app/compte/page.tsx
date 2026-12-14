@@ -17,7 +17,7 @@ export default function Compte() {
     return (
       <AppFrame>
         <Card className="p-6 text-center">
-          <h1 className="font-display text-2xl font-semibold">Vous n&apos;êtes pas connecté</h1>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight">Vous n&apos;êtes pas connecté</h1>
           <p className="mt-1 text-muted">Connectez-vous pour retrouver votre espace.</p>
           <div className="mt-5 grid gap-2">
             <Button onClick={() => router.push("/connexion")}>Se connecter</Button>
@@ -32,7 +32,7 @@ export default function Compte() {
       <Card className="flex items-center gap-4 p-5">
         <Avatar name={user.display_name} src={user.avatar_url} size={56} />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-xl font-semibold">{user.display_name}</p>
+          <p className="truncate font-display text-xl font-extrabold tracking-tight">{user.display_name}</p>
           <p className="text-sm text-muted">{ROLE_INFO[user.role].short}</p>
         </div>
       </Card>
@@ -43,7 +43,7 @@ export default function Compte() {
 
       {demo && (
         <Card className="mt-6 p-5">
-          <h2 className="font-display text-lg font-semibold">Changer d&apos;espace (démo)</h2>
+          <h2 className="font-display text-lg font-extrabold tracking-tight">Changer d&apos;espace (démo)</h2>
           <p className="mt-1 text-sm text-muted">Pour tester chaque type de compte.</p>
           <div className="mt-4 grid gap-2">
             {(Object.keys(ROLE_INFO) as Role[]).map((r) => (

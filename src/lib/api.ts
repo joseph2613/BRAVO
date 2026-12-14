@@ -581,3 +581,19 @@ export async function claimEmployee(me: string, code: string): Promise<string> {
   if (error) throw new Error(error.message);
   return data as string;
 }
+
+/** Quelques membres d'équipe mis en avant (ligne de "stories" de la communauté). */
+export async function listFeaturedEmployees(): Promise<(Employee & { establishment_name: string })[]> {
+  if (!hasSupabase) {
+    const d = db();
+    return wait(
+      d.employees
+        .filter((e) => e.active)
+        .map((e) => ({ ...e, establishment_name: d.establishments.find((x) => x.id === e.establishment_id)?.name ?? "" })),
+    );
+  }
+  const rows = check(
+    await sb().from("employees").select("*, establishment:establishments(name)").eq("active", true).order("created_at", { ascending: false }).limit(20),
+  ) as (Employee & { establishment: { name: string } | null })[];
+  return rows.map((r) => ({ ...r, establishment_name: r.establishment?.name ?? "" }));
+}

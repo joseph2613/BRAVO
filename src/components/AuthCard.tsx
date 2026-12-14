@@ -74,7 +74,7 @@ export function AuthCard({ mode, role }: { mode: "signup" | "login"; role: Role 
       <div className="mx-auto grid min-h-[calc(100dvh-28px)] max-w-md content-start gap-6 px-4 py-6">
         <Logo />
         <div>
-          <h1 className="font-display text-[34px] font-semibold leading-tight">
+          <h1 className="font-display text-[34px] font-extrabold tracking-tight leading-tight">
             {mode === "signup" ? "Créer mon compte" : "Bon retour parmi nous"}
           </h1>
           <p className="mt-1 text-muted">
@@ -94,8 +94,8 @@ export function AuthCard({ mode, role }: { mode: "signup" | "login"; role: Role 
                   aria-checked={chosen === r}
                   onClick={() => setChosen(r)}
                   className={cx(
-                    "flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl border p-2 text-center text-[12.5px] font-semibold leading-tight transition",
-                    chosen === r ? "border-ink bg-night text-white" : "border-sand bg-paper text-ink/80",
+                    "flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl p-2 text-center font-display text-[12.5px] font-bold leading-tight transition",
+                    chosen === r ? "bg-ink text-white" : "bg-paper text-ink/80 shadow-card",
                   )}
                 >
                   <I className="size-5" />
@@ -203,7 +203,7 @@ export function Field({
   maxLength?: number;
 }) {
   const cls =
-    "w-full rounded-2xl border border-sand bg-paper px-4 py-3 text-[16px] outline-none transition placeholder:text-muted/60 focus:border-ink";
+    "w-full rounded-2xl bg-paper px-4 py-3.5 text-[16px] shadow-card outline-none transition placeholder:text-muted/60 focus:ring-2 focus:ring-ink";
   return (
     <label className="grid gap-1.5">
       <span className="text-[13px] font-semibold text-ink/80">{label}</span>

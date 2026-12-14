@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Flag, Heart, ImagePlus, MessageCircle, Newspaper, Quote, Send, Star, X } from "lucide-react";
-import { AppFrame, Avatar, Button, Photo, Sheet, Spinner, Stars, cx } from "@/components/ui";
+import { BadgeCheck, Flag, Heart, ImagePlus, Link2, MessageCircle, MoreHorizontal, Newspaper, Send, Star, X } from "lucide-react";
+import { AppFrame, Avatar, Button, Photo, Sheet, Spinner, Stars, Tabs, cx } from "@/components/ui";
 import {
   addComment,
   createPost,
@@ -12,6 +12,7 @@ import {
   getOwnedEstablishment,
   listComments,
   listEstablishments,
+  listFeaturedEmployees,
   listFeedbacks,
   listFollows,
   listPosts,
@@ -23,12 +24,12 @@ import {
 } from "@/lib/api";
 import { timeAgo } from "@/lib/format";
 import { useSession } from "@/lib/session";
-import type { Comment, Establishment, Feedback, Post, PostKind, Profile } from "@/lib/types";
+import type { Comment, Employee, Establishment, Feedback, Post, PostKind, Profile } from "@/lib/types";
 
 const TABS: { key: FeedTab; label: string }[] = [
   { key: "pour-vous", label: "Pour vous" },
   { key: "equipe", label: "Mon équipe" },
-  { key: "abonnements", label: "Mes abonnements" },
+  { key: "abonnements", label: "Abonnements" },
 ];
 
 export default function Communaute() {
@@ -39,6 +40,7 @@ export default function Communaute() {
   const [composer, setComposer] = useState(false);
   const [commentsFor, setCommentsFor] = useState<Post | null>(null);
   const [estabs, setEstabs] = useState<Establishment[]>([]);
+  const [people, setPeople] = useState<(Employee & { establishment_name: string })[]>([]);
   const [followed, setFollowed] = useState<string[]>([]);
 
   const refresh = useCallback(() => {
@@ -54,7 +56,21 @@ export default function Communaute() {
 
   useEffect(() => {
     listEstablishments().then(setEstabs);
+    listFeaturedEmployees().then(setPeople);
     if (user) listFollows(user.id).then((f) => setFollowed(f.establishments));
+  }, [user]);
+
+  // Le bouton "+" de la barre du bas ouvre l'éditeur
+  useEffect(() => {
+    const open = () => {
+      if (location.hash === "#publier" && user) {
+        setComposer(true);
+        history.replaceState(null, "", location.pathname);
+      }
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
   }, [user]);
 
   const tabs = TABS.filter((t) => t.key !== "equipe" || user?.role !== "membre");
@@ -67,96 +83,58 @@ export default function Communaute() {
   }
 
   return (
-    <AppFrame>
-      <div className="flex items-end justify-between">
-        <div>
-          <h1 className="font-display text-[34px] font-semibold leading-tight">Communauté</h1>
-          <p className="text-[14px] text-muted">Les coulisses de la salle, par ceux qui la font vivre.</p>
-        </div>
-      </div>
+    <AppFrame flush>
+      {/* ---------- Stories : les visages de la salle ---------- */}
+      <section aria-label="À la une" className="no-scrollbar flex gap-3.5 overflow-x-auto px-4 pb-3 pt-1">
+        {user && user.role !== "membre" && (
+          <button onClick={() => setComposer(true)} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
+            <span className="relative">
+              <Avatar name={user.display_name} src={user.avatar_url} size={64} story seen />
+              <span className="absolute -bottom-0.5 -right-0.5 grid size-6 place-items-center rounded-full bg-tomato text-white ring-[3px] ring-cream">
+                <span className="text-lg leading-none">+</span>
+              </span>
+            </span>
+            <span className="w-full truncate text-center text-[11.5px] font-medium">Publier</span>
+          </button>
+        )}
+        {people.map((p, i) => (
+          <Link key={p.id} href={`/profil/${p.id}`} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
+            <Avatar name={`${p.first_name} ${p.last_name ?? ""}`} src={p.photo_url} size={64} story seen={i > 3} />
+            <span className="w-full truncate text-center text-[11.5px] font-medium">{p.first_name}</span>
+          </Link>
+        ))}
+      </section>
 
       {/* ---------- Onglets ---------- */}
-      <div className="sticky top-14 z-20 -mx-4 mt-4 bg-cream/90 px-4 py-2 backdrop-blur-md">
-        <div className="no-scrollbar flex gap-2 overflow-x-auto" role="tablist">
-          {tabs.map((t) => (
-            <button
-              key={t.key}
-              role="tab"
-              aria-selected={tab === t.key}
-              onClick={() => setTab(t.key)}
-              className={cx(
-                "min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition",
-                tab === t.key ? "bg-night text-white" : "border border-sand bg-paper text-ink/70",
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+      <div className="sticky top-14 z-20 bg-cream/90 px-4 backdrop-blur-xl">
+        <Tabs items={tabs} value={tab} onChange={setTab} />
       </div>
 
-      {/* ---------- Écrire ---------- */}
-      {user ? (
-        <button
-          onClick={() => setComposer(true)}
-          className="mt-3 flex w-full items-center gap-3 rounded-[26px] border border-sand/70 bg-paper p-3 text-left shadow-card"
-        >
-          <Avatar name={user.display_name} src={user.avatar_url} size={42} />
-          <span className="flex-1 text-muted">Partager un moment de service…</span>
-          <span className="grid size-10 place-items-center rounded-full bg-blush text-tomato">
-            <ImagePlus className="size-5" />
-          </span>
-        </button>
-      ) : (
-        <div className="mt-3 flex items-center gap-3 rounded-[26px] bg-night p-4 text-white">
-          <p className="flex-1 text-[14px] text-white/80">Rejoignez la communauté pour aimer, commenter et suivre.</p>
-          <Link href="/inscription?role=membre" className="rounded-full bg-tomato px-4 py-2.5 text-sm font-semibold">
+      {!user && (
+        <div className="mx-4 mt-4 flex items-center gap-3 rounded-3xl bg-ink p-4 text-white">
+          <p className="flex-1 text-[14px] leading-snug text-white/85">
+            <b className="font-display text-white">Rejoignez bravo</b> pour aimer, commenter et suivre vos serveurs préférés.
+          </p>
+          <Link href="/inscription?role=membre" className="rounded-2xl bg-white px-4 py-2.5 font-display text-sm font-bold text-ink">
             Rejoindre
           </Link>
         </div>
       )}
 
-      {/* ---------- Établissements à suivre ---------- */}
-      {tab === "pour-vous" && estabs.length > 0 && (
-        <section className="mt-5">
-          <h2 className="text-[13px] font-semibold text-muted">Établissements à suivre</h2>
-          <div className="no-scrollbar -mx-4 mt-2 flex snap-x gap-3 overflow-x-auto px-4 pb-1">
-            {estabs.map((e) => {
-              const on = followed.includes(e.id);
-              return (
-                <div key={e.id} className="w-44 shrink-0 snap-start rounded-3xl border border-sand/70 bg-paper p-3 shadow-card">
-                  <Avatar name={e.name} size={44} />
-                  <p className="mt-2 truncate font-semibold">{e.name}</p>
-                  <p className="truncate text-[12px] text-muted">
-                    {e.kind} · {e.city}
-                  </p>
-                  {e.owner_id !== user?.id && (
-                    <button
-                      onClick={() => follow(e.id)}
-                      className={cx(
-                        "mt-3 min-h-9 w-full rounded-full text-[13px] font-semibold",
-                        on ? "border border-sand text-ink/70" : "bg-night text-white",
-                      )}
-                    >
-                      {on ? "Suivi" : "Suivre"}
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
       {/* ---------- Fil ---------- */}
-      <div className="mt-5 grid gap-4">
+      <div className="mt-2 grid gap-2 sm:gap-4">
         {!posts ? (
           <Spinner />
         ) : posts.length === 0 ? (
           <EmptyFeed tab={tab} loggedIn={!!user} />
         ) : (
           posts.map((p, i) => (
-            <PostCard key={p.id} post={p} me={user} index={i} onComments={() => setCommentsFor(p)} />
+            <div key={p.id} className="contents">
+              <PostCard post={p} me={user} index={i} onComments={() => setCommentsFor(p)} />
+              {i === 1 && tab === "pour-vous" && estabs.length > 0 && (
+                <Suggestions estabs={estabs} followed={followed} me={user} onFollow={follow} />
+              )}
+            </div>
           ))
         )}
       </div>
@@ -182,6 +160,54 @@ export default function Communaute() {
   );
 }
 
+function Suggestions({
+  estabs,
+  followed,
+  me,
+  onFollow,
+}: {
+  estabs: Establishment[];
+  followed: string[];
+  me: Profile | null;
+  onFollow: (id: string) => void;
+}) {
+  const list = estabs.filter((e) => e.owner_id !== me?.id);
+  if (!list.length) return null;
+  return (
+    <section className="bg-paper py-4 sm:rounded-3xl sm:shadow-card">
+      <div className="flex items-center justify-between px-4">
+        <h2 className="font-display text-[15px] font-extrabold">Suggestions pour vous</h2>
+      </div>
+      <div className="no-scrollbar mt-3 flex snap-x gap-3 overflow-x-auto px-4">
+        {list.map((e) => {
+          const on = followed.includes(e.id);
+          return (
+            <div key={e.id} className="flex w-40 shrink-0 snap-start flex-col items-center rounded-2xl border border-sand p-4 text-center">
+              <Avatar name={e.name} size={64} />
+              <p className="mt-2 flex w-full items-center justify-center gap-1 truncate font-display text-[14px] font-bold">
+                <span className="truncate">{e.name}</span>
+                <BadgeCheck className="size-4 shrink-0 fill-tomato text-white" />
+              </p>
+              <p className="w-full truncate text-[12px] text-muted">
+                {e.kind} · {e.city}
+              </p>
+              <button
+                onClick={() => onFollow(e.id)}
+                className={cx(
+                  "mt-3 min-h-9 w-full rounded-xl font-display text-[13px] font-bold transition",
+                  on ? "bg-cream text-ink" : "bg-tomato text-white",
+                )}
+              >
+                {on ? "Suivi" : "Suivre"}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 function EmptyFeed({ tab, loggedIn }: { tab: FeedTab; loggedIn: boolean }) {
   const text =
     !loggedIn && tab !== "pour-vous"
@@ -191,7 +217,7 @@ function EmptyFeed({ tab, loggedIn }: { tab: FeedTab; loggedIn: boolean }) {
         : tab === "abonnements"
           ? "Suivez des établissements ou des serveurs pour les retrouver ici."
           : "Aucune publication pour l'instant.";
-  return <p className="rounded-3xl border border-dashed border-sand p-8 text-center text-muted">{text}</p>;
+  return <p className="mx-4 mt-6 rounded-3xl bg-paper p-8 text-center text-muted">{text}</p>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -199,99 +225,128 @@ function PostCard({ post, me, index, onComments }: { post: Post; me: Profile | n
   const [liked, setLiked] = useState(post.liked);
   const [likes, setLikes] = useState(post.likes);
   const [burst, setBurst] = useState(0);
+  const [menu, setMenu] = useState(false);
   const [reported, setReported] = useState(false);
+  const [copied, setCopied] = useState(false);
   const router = useRouter();
 
-  async function like() {
+  async function like(force?: boolean) {
     if (!me) return router.push("/inscription?role=membre");
-    const next = !liked;
+    const next = force ?? !liked;
+    if (next) setBurst((b) => b + 1);
+    if (next === liked) return;
     setLiked(next);
     setLikes((n) => n + (next ? 1 : -1));
-    if (next) setBurst((b) => b + 1);
     await toggleLike(me.id, post.id, next);
   }
 
-  const kindLabel: Record<PostKind, string> = { photo: "Photo", actu: "Actu", avis: "Avis client" };
+  const isPlace = !!post.establishment && post.author.role === "restaurateur";
+  const name = isPlace ? post.establishment!.name : post.author.display_name;
+  const sub = isPlace ? post.establishment!.city : post.establishment ? post.establishment.name : null;
 
   return (
-    <article
-      className="animate-rise overflow-hidden rounded-[28px] border border-sand/70 bg-paper shadow-card"
-      style={{ animationDelay: `${Math.min(index, 5) * 50}ms` }}
-    >
-      <header className="flex items-center gap-3 p-4 pb-3">
-        <Avatar name={post.establishment && post.author.role === "restaurateur" ? post.establishment.name : post.author.display_name} src={post.author.avatar_url} size={42} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold leading-tight">
-            {post.establishment && post.author.role === "restaurateur" ? post.establishment.name : post.author.display_name}
+    <article className="animate-rise bg-paper sm:overflow-hidden sm:rounded-3xl sm:shadow-card" style={{ animationDelay: `${Math.min(index, 5) * 40}ms` }}>
+      <header className="flex items-center gap-3 px-4 py-3">
+        <Avatar name={name} src={post.author.avatar_url} size={38} story={isPlace} />
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="flex items-center gap-1 truncate font-display text-[14.5px] font-bold">
+            <span className="truncate">{name}</span>
+            {isPlace && <BadgeCheck className="size-4 shrink-0 fill-tomato text-white" aria-label="Établissement" />}
+            <span className="shrink-0 font-sans text-[13px] font-normal text-muted">· {timeAgo(post.created_at)}</span>
           </p>
-          <p className="truncate text-[12.5px] text-muted">
-            {post.author.role !== "restaurateur" && post.establishment ? `${post.establishment.name} · ` : ""}
-            {post.establishment?.city && post.author.role === "restaurateur" ? `${post.establishment.city} · ` : ""}
-            {timeAgo(post.created_at)}
-          </p>
+          {sub && <p className="truncate text-[12.5px] text-muted">{sub}</p>}
         </div>
-        <span
-          className={cx(
-            "rounded-full px-2.5 py-1 text-[11px] font-semibold",
-            post.kind === "avis" ? "bg-blush text-tomato" : post.kind === "photo" ? "bg-sage text-moss" : "bg-cream text-ink/70",
+        <div className="relative">
+          <button onClick={() => setMenu(!menu)} className="grid size-10 place-items-center rounded-full hover:bg-cream" aria-label="Options">
+            <MoreHorizontal className="size-5" />
+          </button>
+          {menu && (
+            <div className="absolute right-0 top-11 z-10 w-48 overflow-hidden rounded-2xl bg-paper shadow-float ring-1 ring-sand">
+              <button
+                disabled={reported}
+                onClick={async () => {
+                  await report({ postId: post.id }, "Publication signalée");
+                  setReported(true);
+                  setMenu(false);
+                }}
+                className="flex w-full items-center gap-2 px-4 py-3 text-left text-[14px] font-semibold text-tomato hover:bg-cream"
+              >
+                <Flag className="size-4" /> {reported ? "Signalé, merci" : "Signaler"}
+              </button>
+            </div>
           )}
-        >
-          {kindLabel[post.kind]}
-        </span>
+        </div>
       </header>
 
-      {post.body && <p className="whitespace-pre-line px-4 pb-3 text-[15.5px] leading-relaxed">{post.body}</p>}
-
       {post.image_url && (
-        <div className="relative px-2" onDoubleClick={() => !liked && like()}>
-          <Photo src={post.image_url} className="aspect-[4/3] w-full rounded-[22px]" />
+        <div className="relative select-none" onDoubleClick={() => like(true)}>
+          <Photo src={post.image_url} className="aspect-[4/5] w-full sm:aspect-[4/4]" />
           {burst > 0 && (
-            <Heart key={burst} className="pointer-events-none absolute left-1/2 top-1/2 size-24 -translate-x-1/2 -translate-y-1/2 fill-white text-white drop-shadow-lg [animation:likepop_.9s_ease-out_forwards]" />
+            <Heart key={burst} className="pointer-events-none absolute left-1/2 top-1/2 size-28 -translate-x-1/2 -translate-y-1/2 fill-white text-white drop-shadow-xl [animation:likepop_.9s_ease-out_forwards]" />
           )}
         </div>
       )}
 
       {post.review && (
-        <div className="mx-3 rounded-[22px] bg-blush/70 p-4">
-          <div className="flex items-center justify-between">
-            <Stars value={post.review.rating} />
-            <span className="text-[12px] font-semibold text-tomato">pour {post.review.employee_name}</span>
+        <div className="relative mx-3 overflow-hidden rounded-3xl bg-brand p-6 text-white" onDoubleClick={() => like(true)}>
+          <div className="absolute -right-10 -top-10 size-40 rounded-full bg-white/15 blur-2xl" />
+          <div className="relative flex items-center justify-between">
+            <span className="rounded-full bg-white/20 px-3 py-1 font-display text-[12px] font-bold backdrop-blur">Avis client</span>
+            <Stars value={post.review.rating} size={15} />
           </div>
-          <p className="mt-2 flex gap-2 font-display text-[18px] leading-snug">
-            <Quote className="mt-1 size-4 shrink-0 text-tomato" />
-            {post.review.message}
+          <p className="relative mt-5 font-display text-[23px] font-extrabold leading-[1.2] tracking-tight">« {post.review.message} »</p>
+          <p className="relative mt-5 text-[13px] font-medium text-white/85">
+            {post.review.client_name ?? "Un client"} pour <b className="text-white">{post.review.employee_name}</b> · partagé avec son accord
           </p>
-          <p className="mt-2 text-[12px] text-ink/60">
-            {post.review.client_name ?? "Un client"} · partagé avec son accord
-          </p>
+          {burst > 0 && (
+            <Heart key={burst} className="pointer-events-none absolute left-1/2 top-1/2 size-24 -translate-x-1/2 -translate-y-1/2 fill-white text-white [animation:likepop_.9s_ease-out_forwards]" />
+          )}
         </div>
       )}
 
-      <footer className="flex items-center gap-1 px-2 py-2">
-        <button
-          onClick={like}
-          aria-pressed={liked}
-          className="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[14px] font-medium hover:bg-cream"
-        >
-          <Heart key={String(liked)} className={cx("size-[22px]", liked ? "animate-pop fill-tomato text-tomato" : "text-ink/70")} />
-          {likes > 0 && <span className="tabular-nums">{likes}</span>}
+      {!post.image_url && !post.review && post.body && (
+        <p className="whitespace-pre-line px-4 pb-1 text-[17px] leading-relaxed">{post.body}</p>
+      )}
+
+      {/* actions */}
+      <div className="flex items-center gap-1 px-2 pt-1.5">
+        <button onClick={() => like()} aria-pressed={liked} aria-label="J'aime" className="grid size-11 place-items-center rounded-full">
+          <Heart key={String(liked)} className={cx("size-[26px]", liked ? "animate-pop fill-tomato text-tomato" : "text-ink")} strokeWidth={2} />
         </button>
-        <button onClick={onComments} className="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[14px] font-medium hover:bg-cream">
-          <MessageCircle className="size-[22px] text-ink/70" />
-          {post.comments > 0 && <span className="tabular-nums">{post.comments}</span>}
+        <button onClick={onComments} aria-label="Commenter" className="grid size-11 place-items-center rounded-full">
+          <MessageCircle className="size-[25px] -scale-x-100" strokeWidth={2} />
         </button>
         <button
-          disabled={reported}
+          aria-label="Copier le lien"
           onClick={async () => {
-            await report({ postId: post.id }, "Publication signalée");
-            setReported(true);
+            try {
+              await navigator.clipboard.writeText(location.origin + "/communaute");
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1500);
+            } catch {}
           }}
-          className="ml-auto flex min-h-11 items-center gap-1 rounded-full px-3 text-[12px] text-muted hover:bg-cream disabled:text-moss"
-          aria-label="Signaler"
+          className="grid size-11 place-items-center rounded-full"
         >
-          <Flag className="size-4" /> {reported ? "Signalé" : ""}
+          {copied ? <Link2 className="size-6 text-moss" /> : <Send className="size-[23px]" strokeWidth={2} />}
         </button>
-      </footer>
+      </div>
+      <div className="px-4 pb-4">
+        {likes > 0 && <p className="font-display text-[14px] font-bold">{likes} j&apos;aime</p>}
+        {(post.image_url || post.review) && post.body && (
+          <p className="mt-1 text-[14.5px] leading-snug">
+            <b className="font-display font-bold">{name}</b> {post.body}
+          </p>
+        )}
+        {post.comments > 0 ? (
+          <button onClick={onComments} className="mt-1 text-[14px] text-muted">
+            {post.comments > 1 ? `Voir les ${post.comments} commentaires` : "Voir le commentaire"}
+          </button>
+        ) : (
+          <button onClick={onComments} className="mt-1 text-[14px] text-muted">
+            Ajouter un commentaire…
+          </button>
+        )}
+      </div>
     </article>
   );
 }

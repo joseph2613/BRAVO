@@ -32,12 +32,12 @@ const RULES = [
 export default function Conditions() {
   return (
     <AppFrame>
-      <h1 className="font-display text-[34px] font-semibold leading-tight">Conditions d&apos;utilisation</h1>
+      <h1 className="font-display text-[34px] font-extrabold tracking-tight leading-tight">Conditions d&apos;utilisation</h1>
       <p className="mt-2 text-muted">Les règles qui protègent celles et ceux qui font vivre la salle. Version de travail, à faire relire par un juriste.</p>
       <ol className="mt-6 grid gap-3">
         {RULES.map((r, i) => (
           <li key={r.t} className="rounded-3xl border border-sand/70 bg-paper p-5">
-            <p className="font-display text-lg font-semibold">
+            <p className="font-display text-lg font-extrabold tracking-tight">
               <span className="mr-2 text-tomato">{i + 1}.</span>
               {r.t}
             </p>
