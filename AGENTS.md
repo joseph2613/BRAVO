@@ -15,3 +15,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Design
+
+Pour tout travail d'interface, suivre les skills UI Skills (ibelick, MIT) installés dans `.claude/skills/` :
+`baseline-ui` (base), `improve-ui` (refonte), `fixing-accessibility`, `fixing-motion-performance`, `fixing-metadata`.
