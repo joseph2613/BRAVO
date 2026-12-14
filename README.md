@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# bravo · le merci qui compte
 
-## Getting Started
+Application où les clients remercient, notent et laissent un pourboire aux professionnels de salle en scannant un QR code.
 
-First, run the development server:
+Next.js (App Router) · TypeScript · Tailwind · Supabase (base, connexion, photos) avec RLS sur toutes les tables · Stripe Connect plus tard.
+
+## Les pages
+
+| Adresse | Pour qui | Ce qu'on y fait |
+| --- | --- | --- |
+| `/` | tout le monde | Accueil et choix de l'espace (communauté, je travaille en salle, je gère un établissement) |
+| `/merci/[id]` | client qui scanne le QR | Note 1 à 5 étoiles, qualités, message, pourboire 5/10/20 €/autre. Sans inscription |
+| `/profil/[id]` | employé, son patron, public | Photo, fonction, note, expériences, % recommandations, qualités, pourboires (employé seul), parcours, avis |
+| `/moi` | employé | Envoie vers son profil, ou demande le code d'invitation donné par le patron |
+| `/dashboard` | patron | Pourboires du mois, interactions, note moyenne, équipe, qualités, avis, ajout d'un salarié + QR code téléchargeable |
+| `/communaute` | tout le monde | Réseau social : photos, actus, avis clients (avec accord), j'aime, commentaires, suivre. Onglets Pour vous / Mon équipe / Mes abonnements |
+| `/inscription`, `/connexion`, `/compte` | | Comptes |
+| `/conditions` | | Règles (pas de classement public, avis publics avec accord, signalement, notes jamais seul critère) |
+
+## Lancer sur son ordinateur
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Puis ouvrir http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Sans clés Supabase, l'application tourne en **mode démo** : données d'exemple gardées dans le navigateur. Allez dans « Se connecter » pour entrer comme Membre, Professionnel·le de salle ou Établissement.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Brancher Supabase
 
-## Learn More
+1. Créer un projet sur supabase.com.
+2. SQL Editor : coller `supabase/schema.sql`, cliquer Run.
+3. Copier `.env.example` en `.env.local` et remplir `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Project Settings > API).
+4. Relancer `npm run dev`, créer un compte « Je gère un établissement ».
+5. Facultatif : coller `supabase/seed.sql` dans le SQL Editor pour avoir une équipe et des avis d'exemple.
 
-To learn more about Next.js, take a look at the following resources:
+Aucune clé secrète n'est dans le code : tout passe par `.env.local` (ignoré par git).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Ce qui reste à câbler
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Paiement des pourboires (Stripe Connect, phase 5)** : aujourd'hui le montant est enregistré avec le statut `pending`, rien n'est débité.
+- **Photos de profil** : le champ existe (`photo_url`, `avatar_url`), l'écran pour les changer reste à faire.
+- **Modération des signalements** : ils sont enregistrés dans la table `reports`, l'écran d'administration reste à faire.
+- **Déploiement Vercel (phase 6)**.

@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
+// BRAVO_EXPORT=1 produit une version 100 % statique (démo) dans /out.
+const isExport = process.env.BRAVO_EXPORT === "1";
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  ...(isExport ? { output: "export" as const, trailingSlash: true, images: { unoptimized: true } } : {}),
   turbopack: {
     rules: {
       "*.css": {
