@@ -8,6 +8,7 @@ import { AppFrame, Avatar, Button, Spinner, Stars } from "@/components/ui";
 import { listActivity, type Activity } from "@/lib/api";
 import { euros, timeAgo } from "@/lib/format";
 import { useSession } from "@/lib/session";
+import { canPublish } from "@/lib/types";
 
 function group(at: string) {
   const days = (Date.now() - new Date(at).getTime()) / 86_400_000;
@@ -61,10 +62,21 @@ export default function ActivitePage() {
         <div className="px-6 py-16 text-center">
           <Sparkles className="mx-auto size-12 text-amber" />
           <h1 className="mt-4 text-balance font-display text-2xl font-extrabold">Rien de neuf pour l&apos;instant</h1>
-          <p className="mt-2 text-pretty text-muted">Publiez une photo ou une actu : les j&apos;aime et commentaires arriveront ici.</p>
-          <Link href="/communaute#publier" className="mt-6 inline-block">
-            <Button>Publier</Button>
-          </Link>
+          {canPublish(user.role) ? (
+            <>
+              <p className="mt-2 text-pretty text-muted">Publiez une photo ou une actu : les j&apos;aime et commentaires arriveront ici.</p>
+              <Link href="/communaute#publier" className="mt-6 inline-block">
+                <Button>Publier</Button>
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="mt-2 text-pretty text-muted">Les réponses à vos commentaires arriveront ici. Suivez vos serveurs et restaurants préférés.</p>
+              <Link href="/communaute" className="mt-6 inline-block">
+                <Button>Voir le fil</Button>
+              </Link>
+            </>
+          )}
         </div>
       ) : (
         <div className="pb-6">

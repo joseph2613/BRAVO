@@ -22,6 +22,7 @@ import {
   type FeedTab,
 } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { canPublish } from "@/lib/types";
 import type { Employee, Establishment, Feedback, Post, PostKind, Profile } from "@/lib/types";
 
 const TABS: { key: FeedTab; label: string }[] = [
@@ -64,7 +65,7 @@ export default function Communaute() {
   useEffect(() => {
     const open = () => {
       if (location.hash === "#publier" && user) {
-        setComposer(true);
+        if (canPublish(user.role)) setComposer(true);
         history.replaceState(null, "", location.pathname);
       }
     };
@@ -93,7 +94,7 @@ export default function Communaute() {
     <AppFrame flush>
       {/* ---------- Stories : les visages de la salle ---------- */}
       <section aria-label="À la une" className="no-scrollbar flex gap-3.5 overflow-x-auto px-4 pb-3 pt-1">
-        {user && user.role !== "membre" && (
+        {user && canPublish(user.role) && (
           <button onClick={() => setComposer(true)} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
             <span className="relative">
               <Avatar name={user.display_name} src={user.avatar_url} size={64} story seen />
@@ -159,7 +160,7 @@ export default function Communaute() {
 
       {user && (
         <Composer
-          open={composer}
+          open={composer && canPublish(user?.role)}
           onClose={() => setComposer(false)}
           me={user}
           onPosted={() => {

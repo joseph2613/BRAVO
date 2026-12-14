@@ -26,6 +26,7 @@ import type {
   Profile,
   PublicReview,
 } from "./types";
+import { canPublish } from "./types";
 
 /* ------------------------------------------------------------------ */
 /* Mode démo : petite base gardée dans le navigateur (localStorage)     */
@@ -42,7 +43,7 @@ type DemoDb = {
   follows: { follower_id: string; followed_establishment_id: string | null; followed_profile_id: string | null }[];
   reports: { id: string; target: string; reason: string }[];
 };
-const KEY = "bravo-demo-db-v1";
+const KEY = "bravo-demo-db-v2";
 let memo: DemoDb | null = null;
 
 function fresh(): DemoDb {
@@ -439,6 +440,7 @@ export async function createPost(
   input: { kind: PostKind; body: string; image_url: string | null; establishment_id: string | null; feedback_id?: string | null },
 ) {
   if (!hasSupabase) {
+    if (!canPublish(db().users[me]?.role)) throw new Error("Seuls les professionnels et les établissements peuvent publier.");
     db().posts.unshift({
       id: uid(),
       author_id: me,

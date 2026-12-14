@@ -101,3 +101,6 @@ export type FeedbackInput = {
   tip_cents: number;
   public_consent: boolean;
 };
+
+/** Seuls les pros de salle et les établissements publient. */
+export const canPublish = (role: Role | undefined | null) => role === "professionnel" || role === "restaurateur";

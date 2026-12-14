@@ -9,6 +9,7 @@ import { twMerge } from "tailwind-merge";
 import { ChevronLeft, Heart, Home, LayoutGrid, LogIn, Plus, ScanLine, Star, UserRound, X } from "lucide-react";
 import { initials } from "@/lib/format";
 import { useSession } from "@/lib/session";
+import { canPublish } from "@/lib/types";
 
 export const cn = (...c: ClassValue[]) => twMerge(clsx(c));
 export const cx = cn;
@@ -351,32 +352,37 @@ export function Photo({ src, alt = "", className }: { src: string; alt?: string;
 export function BottomNav() {
   const { user } = useSession();
   const path = usePathname() ?? "";
+  const publisher = canPublish(user?.role);
   const space =
     user?.role === "restaurateur"
       ? { href: "/dashboard", label: "Mon resto", icon: LayoutGrid }
       : user?.role === "professionnel"
         ? { href: "/moi", label: "Profil", icon: UserRound }
-        : { href: "/", label: "Accueil", icon: Home };
+        : user
+          ? { href: "/activite", label: "Activité", icon: Heart }
+          : { href: "/", label: "Accueil", icon: Home };
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || (href === "/moi" && path.startsWith("/profil")));
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-40 border-t border-sand/80 bg-paper/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
       aria-label="Navigation principale"
     >
-      <div className="mx-auto grid h-16 max-w-md grid-cols-5 items-center">
+      <div className={cx("mx-auto grid h-16 max-w-md items-center", publisher || !user ? "grid-cols-5" : "grid-cols-4")}>
         <NavItem href="/communaute" label="Fil" active={isActive("/communaute")} icon={
           <svg viewBox="0 0 24 24" className="size-[26px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
         } />
         <NavItem href={space.href} label={space.label} active={isActive(space.href)} icon={<space.icon className="size-[26px]" strokeWidth={2} />} />
-        <div className="grid place-items-center">
-          <Link
-            href={user ? "/communaute#publier" : "/inscription"}
-            className="grid h-11 w-14 place-items-center rounded-2xl bg-brand text-black transition active:scale-95"
-            aria-label="Publier"
-          >
-            <Plus className="size-6" strokeWidth={2.8} />
-          </Link>
-        </div>
+        {(publisher || !user) && (
+          <div className="grid place-items-center">
+            <Link
+              href={user ? "/communaute#publier" : "/inscription"}
+              className="grid h-11 w-14 place-items-center rounded-2xl bg-brand text-black transition active:scale-95"
+              aria-label={user ? "Publier" : "Créer un compte"}
+            >
+              <Plus className="size-6" strokeWidth={2.8} />
+            </Link>
+          </div>
+        )}
         <NavItem href="/scanner" label="Scanner" active={path.startsWith("/scanner")} icon={
           <svg viewBox="0 0 24 24" className="size-[26px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10" /></svg>
         } />

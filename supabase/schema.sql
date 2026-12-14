@@ -238,6 +238,19 @@ create policy "profils lisibles" on public.profiles for select using (true);
 drop policy if exists "profil modifiable par soi" on public.profiles;
 create policy "profil modifiable par soi" on public.profiles for update using (id = auth.uid()) with check (id = auth.uid());
 
+-- Un utilisateur ne peut pas changer son propre rôle (ex. membre -> professionnel pour publier).
+create or replace function public.lock_profile_role() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.role is distinct from old.role and auth.uid() is not null then
+    raise exception 'Le rôle ne peut pas être modifié depuis l''application';
+  end if;
+  return new;
+end $$;
+drop trigger if exists lock_profile_role on public.profiles;
+create trigger lock_profile_role before update on public.profiles
+  for each row execute function public.lock_profile_role();
+
 -- Établissements : visibles par tous, gérés par le patron
 drop policy if exists "etab lisibles" on public.establishments;
 create policy "etab lisibles" on public.establishments for select using (true);
@@ -296,8 +309,13 @@ create policy "signalement par tous" on public.reports for insert to anon, authe
 drop policy if exists "posts lisibles" on public.posts;
 create policy "posts lisibles" on public.posts for select using (true);
 drop policy if exists "post cree par auteur" on public.posts;
+-- Seuls les professionnels de salle et les établissements publient (les membres aiment, commentent, suivent).
 create policy "post cree par auteur" on public.posts for insert to authenticated
-  with check (author_id = auth.uid() and (establishment_id is null or establishment_id in (select public.my_establishments())));
+  with check (
+    author_id = auth.uid()
+    and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role in ('professionnel', 'restaurateur'))
+    and (establishment_id is null or establishment_id in (select public.my_establishments()))
+  );
 drop policy if exists "post supprime par auteur" on public.posts;
 create policy "post supprime par auteur" on public.posts for delete using (author_id = auth.uid());
 

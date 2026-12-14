@@ -123,7 +123,6 @@ export const DEMO_POSTS: DemoPost[] = [
   { id: "p4", author_id: "u-nina", establishment_id: "petit-zinc", kind: "photo", body: "Dégustation de vins nature jeudi soir. On vous garde une place au comptoir ?", image_url: "demo:vin", feedback_id: null, created_at: hoursAgo(28) },
   { id: "p5", author_id: "u-joseph", establishment_id: "maison-lumiere", kind: "avis", body: "Merci Karim !", image_url: null, feedback_id: firstPublic("karim"), created_at: hoursAgo(40) },
   { id: "p6", author_id: "u-joseph", establishment_id: "maison-lumiere", kind: "photo", body: "Samedi soir, 120 couverts et que des sourires. Bravo l'équipe.", image_url: "demo:salle", feedback_id: null, created_at: hoursAgo(52) },
-  { id: "p7", author_id: "u-camille", establishment_id: null, kind: "actu", body: "Petite pensée pour Léa de Maison Lumière, qui a rendu l'anniversaire de ma mère magique. Allez-y de ma part !", image_url: null, feedback_id: null, created_at: hoursAgo(70) },
   { id: "p8", author_id: "u-zinc", establishment_id: "petit-zinc", kind: "photo", body: "La terrasse est chauffée, le vin aussi (enfin presque).", image_url: "demo:terrasse", feedback_id: null, created_at: hoursAgo(96) },
 ];
 
@@ -134,14 +133,12 @@ export const DEMO_LIKES: { post_id: string; user_id: string }[] = [
   ...["u-hugo", "u-zinc"].map((u) => ({ post_id: "p4", user_id: u })),
   ...["u-sofia", "u-hugo"].map((u) => ({ post_id: "p5", user_id: u })),
   ...["u-sofia", "u-nina", "u-hugo"].map((u) => ({ post_id: "p6", user_id: u })),
-  ...["u-joseph", "u-sofia"].map((u) => ({ post_id: "p7", user_id: u })),
 ];
 
 export const DEMO_COMMENTS = [
   { id: "m1", post_id: "p1", author_id: "u-camille", body: "Le magret aux figues, j'arrive !", created_at: hoursAgo(2) },
   { id: "m2", post_id: "p2", author_id: "u-joseph", body: "Deux ans de bonheur. Merci Sofia ❤", created_at: hoursAgo(6) },
   { id: "m3", post_id: "p2", author_id: "u-hugo", body: "Toujours un plaisir d'être servi par toi.", created_at: hoursAgo(5) },
-  { id: "m4", post_id: "p7", author_id: "u-joseph", body: "Merci Camille, on transmet à Léa !", created_at: hoursAgo(60) },
 ];
 
 export const DEMO_FOLLOWS = [
