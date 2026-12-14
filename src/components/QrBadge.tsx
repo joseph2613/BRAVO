@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import QRCode from "qrcode";
+import { smileyQrSvg } from "@/lib/smileyqr";
 import { Copy, Download } from "lucide-react";
 import { Button } from "./ui";
 import { siteUrl } from "@/lib/supabase";
@@ -52,61 +52,51 @@ export function QrBadge({ employee, establishmentName }: { employee: Employee; e
   );
 }
 
-async function drawBadge(c: HTMLCanvasElement, url: string, name: string, place?: string) {
-  const W = 900;
-  const H = 1150;
-  c.width = W;
-  c.height = H;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#f6f4f1";
-  g.fillRect(0, 0, W, H);
-
-  // carte blanche
-  g.fillStyle = "#fffdf9";
-  roundRect(g, 60, 60, W - 120, H - 120, 56);
-  g.fill();
-
-  // logo
-  const icon = await new Promise<HTMLImageElement>((resolve, reject) => {
+async function loadImage(src: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = reject;
-    img.src = "/icon.svg";
-  }).catch(() => null);
-  g.textBaseline = "middle";
-  g.font = "800 66px system-ui, sans-serif";
-  const word = "hapicy";
-  const ww = g.measureText(word).width;
-  const total = 76 + 16 + ww;
-  const x0 = (W - total) / 2;
-  if (icon) g.drawImage(icon, x0, 134, 76, 76);
-  g.fillStyle = "#141210";
-  g.textAlign = "left";
-  g.fillText(word, x0 + 92, 174);
-
-  // QR
-  const qr = document.createElement("canvas");
-  await QRCode.toCanvas(qr, url, { width: 560, margin: 0, color: { dark: "#141210", light: "#fffdf9" }, errorCorrectionLevel: "M" });
-  g.drawImage(qr, (W - 560) / 2, 260);
-
-  g.textAlign = "center";
-  g.fillStyle = "#141210";
-  g.font = "800 58px system-ui, sans-serif";
-  g.fillText(`Dites merci à ${name}`, W / 2, 900);
-  g.fillStyle = "#6f665d";
-  g.font = "500 32px system-ui, sans-serif";
-  g.fillText(place ? `Scannez-moi · ${place}` : "Scannez-moi pour remercier", W / 2, 965);
-  g.fillStyle = "#ec4a2c";
-  g.font = "600 26px system-ui, sans-serif";
-  g.fillText("Sans inscription · 30 secondes", W / 2, 1020);
+    img.src = src;
+  });
 }
 
-function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  g.beginPath();
-  g.moveTo(x + r, y);
-  g.arcTo(x + w, y, x + w, y + h, r);
-  g.arcTo(x + w, y + h, x, y + h, r);
-  g.arcTo(x, y + h, x, y, r);
-  g.arcTo(x, y, x + w, y, r);
-  g.closePath();
+async function drawBadge(c: HTMLCanvasElement, url: string, name: string, place?: string) {
+  const W = 1000;
+  const H = 1320;
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#111111";
+  g.fillRect(0, 0, W, H);
+
+  // logo + nom
+  const icon = await loadImage("/icon.svg").catch(() => null);
+  g.textBaseline = "middle";
+  g.font = "800 72px system-ui, sans-serif";
+  const word = "hapicy";
+  const ww = g.measureText(word).width;
+  const x0 = (W - (84 + 18 + ww)) / 2;
+  if (icon) g.drawImage(icon, x0, 78, 84, 84);
+  g.fillStyle = "#ffffff";
+  g.textAlign = "left";
+  g.fillText(word, x0 + 102, 122);
+
+  // le smiley-QR
+  const svg = smileyQrSvg(url, 1000);
+  const blobUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  const face = await loadImage(blobUrl);
+  URL.revokeObjectURL(blobUrl);
+  g.drawImage(face, 70, 200, 860, 860);
+
+  g.textAlign = "center";
+  g.fillStyle = "#ffffff";
+  g.font = "800 64px system-ui, sans-serif";
+  g.fillText(`Dites merci à ${name}`, W / 2, 1140);
+  g.fillStyle = "#ffd23f";
+  g.font = "600 34px system-ui, sans-serif";
+  g.fillText(place ? `Scannez-moi · ${place}` : "Scannez-moi pour remercier", W / 2, 1210);
+  g.fillStyle = "rgba(255,255,255,0.6)";
+  g.font = "500 26px system-ui, sans-serif";
+  g.fillText("Sans inscription · 30 secondes", W / 2, 1260);
 }
