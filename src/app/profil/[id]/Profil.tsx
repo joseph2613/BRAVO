@@ -12,6 +12,7 @@ import { Field } from "@/components/AuthCard";
 import { addCareerStep, getEmployee, listFeedbacks, listFollows, listPostsByAuthor, listPublicReviews, setFollow } from "@/lib/api";
 import { euros, fullName, monthName } from "@/lib/format";
 import { useSession } from "@/lib/session";
+import { colorFor } from "@/lib/colors";
 import { computeStats, perDay } from "@/lib/stats";
 import type { CareerStep, Employee, Establishment, Feedback, Post, PublicReview } from "@/lib/types";
 
@@ -258,8 +259,8 @@ export default function Profil({ id }: { id: string }) {
                 {p.image_url ? (
                   <Photo src={p.image_url} className="size-full" />
                 ) : (
-                  <div className="grid size-full place-items-center bg-paper p-2.5 text-center">
-                    <p className="line-clamp-4 text-pretty font-display text-[12px] font-bold leading-snug text-white">
+                  <div className="grid size-full place-items-center p-2.5 text-center" style={{ background: colorFor(p.id) }}>
+                    <p className="line-clamp-4 text-pretty font-display text-[12px] font-bold leading-snug text-black">
                       {p.review?.message ?? p.body}
                     </p>
                   </div>

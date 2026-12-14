@@ -96,8 +96,8 @@ function Row({ a }: { a: Activity }) {
   if (a.kind === "merci") {
     return (
       <Link href={`/profil/${a.employee.id}`} className="flex items-start gap-3 p-3.5 transition active:bg-sand/40">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-blush">
-          <Heart className="size-5 fill-tomato text-tomato" />
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-pink">
+          <Heart className="size-5 fill-black text-black" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-pretty text-[14px] leading-snug">
@@ -120,7 +120,7 @@ function Row({ a }: { a: Activity }) {
       <span className="relative shrink-0">
         <Avatar name={a.who} src={a.avatar} size={44} />
         <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-paper ring-2 ring-paper">
-          {a.kind === "like" ? <Heart className="size-3.5 fill-tomato text-tomato" /> : <MessageCircle className="size-3.5 text-ink" />}
+          {a.kind === "like" ? <Heart className="size-3.5 fill-pink text-pink" /> : <MessageCircle className="size-3.5 fill-sky text-sky" />}
         </span>
       </span>
       <p className="min-w-0 flex-1 text-pretty text-[14px] leading-snug">

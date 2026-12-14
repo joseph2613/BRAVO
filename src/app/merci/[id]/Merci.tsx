@@ -7,6 +7,7 @@ import { Avatar, BackButton, Burst, Button, Logo, Spinner, cx } from "@/componen
 import { getEmployee, submitFeedback } from "@/lib/api";
 import { euros } from "@/lib/format";
 import { useSession } from "@/lib/session";
+import { qualityColor } from "@/lib/colors";
 import { QUALITIES, type Employee, type Establishment } from "@/lib/types";
 
 const MOODS = ["", "Peut mieux faire", "Correct", "Bien", "Très bien", "Exceptionnel !"];
@@ -189,10 +190,14 @@ export default function Merci({ id }: { id: string }) {
                     className={cx(
                       "flex min-h-14 items-center gap-2.5 rounded-2xl px-3.5 text-left font-display text-[14.5px] font-bold transition active:scale-[0.97]",
                       idx === 4 && "col-span-2",
-                      on ? "bg-ink text-black" : "bg-paper text-ink shadow-card",
+                      on ? "text-black" : "bg-paper text-ink shadow-card",
                     )}
+                    style={on ? { background: qualityColor(q.key) } : undefined}
                   >
-                    <span className={cx("grid size-8 place-items-center rounded-xl", on ? "bg-black/10 text-black" : "bg-blush text-tomato")}>
+                    <span
+                      className={cx("grid size-8 place-items-center rounded-xl", on && "bg-black/10 text-black")}
+                      style={on ? undefined : { color: qualityColor(q.key), background: `${qualityColor(q.key)}26` }}
+                    >
                       <Icon className="size-[18px]" />
                     </span>
                     {q.label}

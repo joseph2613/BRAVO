@@ -50,12 +50,12 @@ export function Logo({ href = "/", light = false, size = "md" }: { href?: string
 
 /* ---------- Avatars ---------- */
 const TONES = [
-  ["#ffd9cc", "#cc3818"],
-  ["#d9ead6", "#3f6b45"],
-  ["#ffe6b8", "#8a5a00"],
-  ["#dbe0ff", "#3b47a6"],
-  ["#f6d3e4", "#a4245a"],
-  ["#d2eef0", "#1f6a72"],
+  ["#ffd43b", "#2a1f00"],
+  ["#ff5c9a", "#2e0015"],
+  ["#2fd6a0", "#00291c"],
+  ["#4cc2ff", "#00233a"],
+  ["#a184ff", "#170b3a"],
+  ["#ff8a3d", "#2e1200"],
 ];
 export function Avatar({
   name,

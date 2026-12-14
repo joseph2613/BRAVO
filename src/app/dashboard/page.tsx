@@ -60,10 +60,10 @@ export default function Dashboard() {
   const hour = new Date().getHours();
   const hello = hour < 18 ? "Bonjour" : "Bonsoir";
   const actions = [
-    { label: "Ajouter", icon: UserPlus, onClick: () => setAddOpen(true) },
-    { label: "QR codes", icon: QrCode, onClick: () => team[0] && setQrFor(team[0]) },
-    { label: "Publier", icon: Megaphone, href: "/communaute#publier" },
-    { label: "Avis", icon: Star, href: "#avis" },
+    { label: "Ajouter", icon: UserPlus, color: "#4cc2ff", onClick: () => setAddOpen(true) },
+    { label: "QR codes", icon: QrCode, color: "#2fd6a0", onClick: () => team[0] && setQrFor(team[0]) },
+    { label: "Publier", icon: Megaphone, color: "#ff5c9a", href: "/communaute#publier" },
+    { label: "Avis", icon: Star, color: "#ffd43b", href: "#avis" },
   ];
 
   return (
@@ -88,8 +88,8 @@ export default function Dashboard() {
         <div className="grid min-w-0 grid-cols-1 content-start gap-4">
           {/* ---------- Carte principale façon appli bancaire ---------- */}
           <section className="relative overflow-hidden rounded-[30px] bg-night p-5 text-white shadow-float sm:p-6">
-            <div className="absolute -right-16 -top-20 size-64 rounded-full bg-tomato/15 blur-[70px]" />
-            <div className="absolute -bottom-24 -left-10 size-56 rounded-full bg-berry/35 blur-[70px]" />
+            <div className="absolute -right-16 -top-20 size-64 rounded-full bg-violet/30 blur-[70px]" />
+            <div className="absolute -bottom-24 -left-10 size-56 rounded-full bg-pink/25 blur-[70px]" />
             <p className="relative font-display text-[13px] font-bold text-white/60">Pourboires distribués · {monthName()}</p>
             <p className="relative mt-1.5 font-display text-[56px] font-extrabold leading-none tracking-tight">{euros(monthStats.tipsMonth)}</p>
             <p className="relative mt-2.5 flex flex-wrap items-center gap-2 text-[13px] text-white/70">
@@ -102,10 +102,10 @@ export default function Dashboard() {
               <MiniBars data={days} value="tips" dark height={76} />
             </div>
             <div className="relative mt-5 grid grid-cols-4 gap-2 border-t border-white/10 pt-4">
-              {actions.map(({ label, icon: Icon, onClick, href }) => {
+              {actions.map(({ label, icon: Icon, color, onClick, href }) => {
                 const inner = (
                   <>
-                    <span className="grid size-12 place-items-center rounded-full bg-white/10 ring-1 ring-white/10 transition group-hover:bg-white/20">
+                    <span className="grid size-12 place-items-center rounded-full text-black transition active:scale-95" style={{ background: color }}>
                       <Icon className="size-5" />
                     </span>
                     <span className="text-[12px] font-semibold text-white/85">{label}</span>
@@ -127,14 +127,14 @@ export default function Dashboard() {
           {/* ---------- Chiffres ---------- */}
           <section className="grid grid-cols-2 gap-3">
             <Card className="p-4">
-              <span className="grid size-9 place-items-center rounded-xl bg-blush text-tomato">
+              <span className="grid size-9 place-items-center rounded-xl bg-pink/20 text-pink">
                 <Heart className="size-[18px]" />
               </span>
               <p className="mt-3 font-display text-[32px] font-extrabold leading-none tracking-tight">{month.length}</p>
               <p className="mt-1 text-[13px] text-muted">interactions en {monthName()}</p>
             </Card>
             <Card className="p-4">
-              <span className="grid size-9 place-items-center rounded-xl bg-[#fff2d9] text-[#b7791f]">
+              <span className="grid size-9 place-items-center rounded-xl bg-tomato/20 text-tomato">
                 <Star className="size-[18px]" />
               </span>
               <p className="mt-3 font-display text-[32px] font-extrabold leading-none tracking-tight">

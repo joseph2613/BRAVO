@@ -11,8 +11,8 @@ const SPACES = [
     title: "Rejoindre la communauté",
     text: "Suivez vos serveurs et restaurants préférés, aimez, commentez.",
     icon: Users,
-    tile: "bg-paper text-ink shadow-card",
-    chip: "bg-sage text-moss",
+    tile: "bg-sky text-black",
+    chip: "bg-black/10 text-black",
   },
   {
     role: "professionnel",
@@ -27,8 +27,8 @@ const SPACES = [
     title: "Je gère un établissement",
     text: "Mon équipe, ses QR codes et ce que les clients apprécient.",
     icon: Building2,
-    tile: "bg-night text-white ring-1 ring-sand",
-    chip: "bg-white/10 text-coral",
+    tile: "bg-pink text-black",
+    chip: "bg-black/10 text-black",
   },
 ];
 

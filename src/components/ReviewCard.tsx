@@ -4,6 +4,7 @@ import { useState } from "react";
 import { EyeOff, Flag, Quote } from "lucide-react";
 import { Stars, cx } from "./ui";
 import { timeAgo } from "@/lib/format";
+import { qualityColor } from "@/lib/colors";
 import { qualityLabel, type Feedback, type PublicReview } from "@/lib/types";
 import { report, setFeedbackHidden } from "@/lib/api";
 
@@ -38,7 +39,7 @@ export function ReviewCard({
       )}
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         {r.qualities.map((q) => (
-          <span key={q} className="rounded-full bg-cream px-2.5 py-1 text-[12px] font-medium text-ink/75">
+          <span key={q} className="rounded-full px-2.5 py-1 text-[12px] font-semibold" style={{ color: qualityColor(q), background: `${qualityColor(q)}22` }}>
             {qualityLabel(q)}
           </span>
         ))}

@@ -1,4 +1,5 @@
 import { cx } from "./ui";
+import { qualityColor } from "@/lib/colors";
 
 /** Barres horizontales : une ligne par qualité. */
 export function QualityBars({ items, dark = false }: { items: { key: string; label: string; pct: number; count: number }[]; dark?: boolean }) {
@@ -13,8 +14,8 @@ export function QualityBars({ items, dark = false }: { items: { key: string; lab
           </div>
           <div className={cx("h-2.5 overflow-hidden rounded-full", dark ? "bg-white/10" : "bg-sand/70")}>
             <div
-              className={cx("h-full rounded-full transition-[width] duration-700", i === 0 ? "bg-brand" : dark ? "bg-white/50" : "bg-ink/80")}
-              style={{ width: `${(q.pct / max) * 100}%` }}
+              className="h-full rounded-full transition-[width] duration-700"
+              style={{ width: `${(q.pct / max) * 100}%`, background: qualityColor(q.key) }}
             />
           </div>
         </li>

@@ -1,18 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #0b0b0b;
-  --color-paper: #161616;
-  --color-sand: #2a2a2a;
+  --color-cream: #14110f;
+  --color-paper: #221e1b;
+  --color-sand: #3a3430;
   --color-ink: #f5f3ef;
-  --color-night: #121212;
-  --color-muted: #a29d96;
+  --color-night: #1b1714;
+  --color-muted: #b3aaa1;
   --color-tomato: #ffd43b;
   --color-tomato-dark: #ffe27a;
-  --color-blush: #2a2510;
+  --color-blush: #3a2a1a;
   --color-coral: #ffe27a;
   --color-amber: #ffd43b;
   --color-berry: #ffd43b;
+  --color-pink: #ff5c9a;
+  --color-orange: #ff8a3d;
+  --color-mint: #2fd6a0;
+  --color-sky: #4cc2ff;
+  --color-violet: #a184ff;
   --color-sage: #13261a;
   --color-moss: #8fd6a0;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -55,7 +60,7 @@ input, textarea, select { font-size: 16px; }
   100% { opacity: 0; transform: scale(1); }
 }
 
-.ring-story { background: var(--color-tomato); }
+.ring-story { background: conic-gradient(from 200deg, #ffd43b, #ff8a3d, #ff5c9a, #a184ff, #4cc2ff, #ffd43b); }
 .text-gradient { color: var(--color-tomato); }
 .bg-brand { background: var(--color-tomato); }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }

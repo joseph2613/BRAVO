@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Heart, X } from "lucide-react";
 import { Avatar, Stars } from "./ui";
 import { listPublicReviews } from "@/lib/api";
+import { colorFor, qualityColor } from "@/lib/colors";
 import { qualityLabel, type Employee, type PublicReview } from "@/lib/types";
 
 type Person = Employee & { establishment_name: string };
@@ -70,7 +71,10 @@ export function StoryViewer({ people, start, onClose }: { people: Person[]; star
         onDragEnd={(_, info) => info.offset.y > 120 && onClose()}
       >
         {/* fond */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgb(255_212_59/0.16),transparent_60%)]" />
+        <div
+          className="pointer-events-none absolute inset-0 transition-[background] duration-500"
+          style={{ background: `radial-gradient(circle at 50% 30%, ${colorFor(person.id)}55, transparent 65%)` }}
+        />
 
         {/* barres de progression */}
         <div className="relative z-10 flex gap-1 px-3 pt-[max(12px,env(safe-area-inset-top))]">
@@ -126,7 +130,7 @@ export function StoryViewer({ people, start, onClose }: { people: Person[]; star
                 <p className="mt-3 text-[13px] text-white/70">{best.client_name ?? "Un client"} · avis partagé avec son accord</p>
                 <div className="mt-5 flex flex-wrap justify-center gap-1.5">
                   {best.qualities.map((q) => (
-                    <span key={q} className="rounded-full bg-white/15 px-3 py-1 text-[12.5px] font-semibold">
+                    <span key={q} className="rounded-full px-3 py-1 text-[12.5px] font-bold text-black" style={{ background: qualityColor(q) }}>
                       {qualityLabel(q)}
                     </span>
                   ))}
