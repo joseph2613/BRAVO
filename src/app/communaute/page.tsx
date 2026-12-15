@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BadgeCheck, ImagePlus, Newspaper, Star, X } from "lucide-react";
+import { BadgeCheck, Film, ImagePlus, Newspaper, Star, X } from "lucide-react";
 import { AppFrame, Avatar, Button, Sheet, Spinner, Stars, Tabs, cx } from "@/components/ui";
 import { CommentsSheet, PostCard } from "@/components/Post";
-import { StoryViewer } from "@/components/Stories";
-import { AnimatePresence } from "motion/react";
+import { StoryRow } from "@/components/Stories";
+import { MerciDuJour } from "@/components/MerciDuJour";
 import {
   createPost,
   getEmployeeForProfile,
@@ -18,10 +18,11 @@ import {
   listFollows,
   listPosts,
   setFollow,
-  uploadPhoto,
+  uploadMedia,
   type FeedTab,
 } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { MAX_VIDEO_MB, MAX_VIDEO_SECONDS, videoDuration } from "@/lib/media";
 import { canPublish } from "@/lib/types";
 import type { Employee, Establishment, Feedback, Post, PostKind, Profile } from "@/lib/types";
 
@@ -41,8 +42,6 @@ export default function Communaute() {
   const [estabs, setEstabs] = useState<Establishment[]>([]);
   const [people, setPeople] = useState<(Employee & { establishment_name: string })[]>([]);
   const [followed, setFollowed] = useState<string[]>([]);
-  const [storyIndex, setStoryIndex] = useState<number | null>(null);
-  const [seenStories, setSeenStories] = useState<string[]>([]);
 
   const refresh = useCallback(() => {
     setPosts(null);
@@ -92,37 +91,8 @@ export default function Communaute() {
 
   return (
     <AppFrame flush>
-      {/* ---------- Stories : les visages de la salle ---------- */}
-      <section aria-label="À la une" className="no-scrollbar flex gap-3.5 overflow-x-auto px-4 pb-3 pt-1">
-        {user && canPublish(user.role) && (
-          <button onClick={() => setComposer(true)} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
-            <span className="relative">
-              <Avatar name={user.display_name} src={user.avatar_url} size={64} story seen />
-              <span className="absolute -bottom-0.5 -right-0.5 grid size-6 place-items-center rounded-full bg-tomato text-black ring-[3px] ring-cream">
-                <span className="text-lg leading-none">+</span>
-              </span>
-            </span>
-            <span className="w-full truncate text-center text-[11.5px] font-medium">Publier</span>
-          </button>
-        )}
-        {people.map((p, i) => (
-          <button
-            key={p.id}
-            onClick={() => {
-              setStoryIndex(i);
-              setSeenStories((s) => (s.includes(p.id) ? s : [...s, p.id]));
-            }}
-            aria-label={`Voir la story de ${p.first_name}`}
-            className="flex w-[72px] shrink-0 flex-col items-center gap-1.5 transition active:scale-95"
-          >
-            <Avatar name={`${p.first_name} ${p.last_name ?? ""}`} src={p.photo_url} size={64} story seen={seenStories.includes(p.id)} />
-            <span className="w-full truncate text-center text-[11.5px] font-medium">{p.first_name}</span>
-          </button>
-        ))}
-      </section>
-      <AnimatePresence>
-        {storyIndex !== null && <StoryViewer people={people} start={storyIndex} onClose={() => setStoryIndex(null)} />}
-      </AnimatePresence>
+      {/* ---------- Stories ---------- */}
+      <StoryRow me={user} people={people} />
 
       {/* ---------- Onglets ---------- */}
       <div className="sticky top-14 z-20 bg-cream/90 px-4 backdrop-blur-xl">
@@ -131,10 +101,10 @@ export default function Communaute() {
 
       {!user && (
         <div className="mx-4 mt-4 flex items-center gap-3 rounded-3xl bg-paper p-4 text-ink ring-1 ring-sand">
-          <p className="flex-1 text-[14px] leading-snug text-white/85">
-            <b className="font-display">Rejoignez Hapicy</b> pour aimer, commenter et suivre vos serveurs préférés.
+          <p className="flex-1 text-pretty text-[14px] leading-snug text-ink/80">
+            <b className="font-display text-ink">Rejoignez Hapicy</b> pour dire merci, commenter et suivre vos serveurs préférés.
           </p>
-          <Link href="/inscription?role=membre" className="rounded-2xl bg-tomato px-4 py-2.5 font-display text-sm font-bold text-white">
+          <Link href="/inscription?role=membre" className="rounded-2xl bg-ink px-4 py-2.5 font-display text-sm font-bold text-white">
             Rejoindre
           </Link>
         </div>
@@ -142,6 +112,7 @@ export default function Communaute() {
 
       {/* ---------- Fil ---------- */}
       <div className="mt-2 grid gap-2 sm:gap-4">
+        {tab === "pour-vous" && <MerciDuJour people={people} />}
         {!posts ? (
           <Spinner />
         ) : posts.length === 0 ? (
@@ -149,7 +120,7 @@ export default function Communaute() {
         ) : (
           posts.map((p, i) => (
             <div key={p.id} className="contents">
-              <PostCard post={p} me={user} index={i} onComments={() => setCommentsFor(p)} />
+              <PostCard post={p} me={user} index={i} onComments={() => setCommentsFor(p)} onDeleted={refresh} />
               {i === 1 && tab === "pour-vous" && estabs.length > 0 && (
                 <Suggestions estabs={estabs} followed={followed} me={user} onFollow={follow} />
               )}
@@ -270,24 +241,31 @@ function Composer({ open, onClose, me, onPosted }: { open: boolean; onClose: () 
   const kinds: { key: PostKind; label: string; icon: typeof Star }[] = [
     { key: "actu", label: "Actu", icon: Newspaper },
     { key: "photo", label: "Photo", icon: ImagePlus },
+    { key: "video", label: "Vidéo", icon: Film },
     ...(me.role !== "membre" ? [{ key: "avis" as PostKind, label: "Avis client", icon: Star }] : []),
   ];
 
-  function pick(f: File | null) {
+  async function pick(f: File | null) {
+    setError(null);
+    if (f && f.type.startsWith("video")) {
+      if (f.size > MAX_VIDEO_MB * 1024 * 1024) return setError(`Vidéo trop lourde (${MAX_VIDEO_MB} Mo maximum).`);
+      if ((await videoDuration(f)) > MAX_VIDEO_SECONDS + 0.5) return setError(`Vidéo trop longue : ${MAX_VIDEO_SECONDS} secondes maximum.`);
+    }
     setFile(f);
     setPreview(f ? URL.createObjectURL(f) : null);
-    if (f) setKind("photo");
+    if (f) setKind(f.type.startsWith("video") ? "video" : "photo");
   }
 
   async function submit() {
     setBusy(true);
     setError(null);
     try {
-      const image_url = file ? await uploadPhoto(me.id, file) : null;
+      const media = file && (kind === "photo" || kind === "video") ? await uploadMedia(me.id, file) : null;
       await createPost(me.id, {
         kind,
         body: body.trim(),
-        image_url,
+        image_url: kind === "photo" ? media : null,
+        video_url: kind === "video" ? media : null,
         establishment_id: estId,
         feedback_id: kind === "avis" ? review : null,
       });
@@ -302,7 +280,14 @@ function Composer({ open, onClose, me, onPosted }: { open: boolean; onClose: () 
     }
   }
 
-  const valid = kind === "avis" ? !!review : kind === "photo" ? !!file : body.trim().length > 0;
+  const valid =
+    kind === "avis"
+      ? !!review
+      : kind === "photo"
+        ? !!file && !file.type.startsWith("video")
+        : kind === "video"
+          ? !!file?.type.startsWith("video")
+          : body.trim().length > 0;
 
   return (
     <Sheet open={open} onClose={onClose} title="Nouvelle publication">
@@ -310,10 +295,13 @@ function Composer({ open, onClose, me, onPosted }: { open: boolean; onClose: () 
         {kinds.map(({ key, label, icon: Icon }) => (
           <button
             key={key}
-            onClick={() => setKind(key)}
+            onClick={() => {
+              if (key !== kind && (key === "photo" || key === "video")) pick(null);
+              setKind(key);
+            }}
             aria-pressed={kind === key}
             className={cx(
-              "flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-sm font-semibold",
+              "flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full px-1 text-[13px] font-semibold",
               kind === key ? "bg-night text-white" : "border border-sand",
             )}
           >
@@ -331,24 +319,35 @@ function Composer({ open, onClose, me, onPosted }: { open: boolean; onClose: () 
         className="mt-4 w-full rounded-3xl border border-sand bg-cream/50 px-4 py-3 outline-none focus:border-ink"
       />
 
-      {kind === "photo" && (
+      {(kind === "photo" || kind === "video") && (
         <div className="mt-3">
-          <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
+          <input
+            ref={input}
+            type="file"
+            accept={kind === "video" ? "video/mp4,video/quicktime,video/webm" : "image/jpeg,image/png,image/webp"}
+            className="hidden"
+            onChange={(e) => pick(e.target.files?.[0] ?? null)}
+          />
           {preview ? (
-            <div className="relative">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={preview} alt="Aperçu" className="aspect-[4/3] w-full rounded-3xl object-cover" />
-              <button onClick={() => pick(null)} className="absolute right-2 top-2 grid size-10 place-items-center rounded-full bg-night/80 text-white" aria-label="Retirer la photo">
+            <div className="relative overflow-hidden rounded-3xl bg-ink">
+              {kind === "video" ? (
+                <video src={preview} className="aspect-[4/5] max-h-[50dvh] w-full object-cover" autoPlay muted loop playsInline />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={preview} alt="Aperçu" className="aspect-[4/3] w-full object-cover" />
+              )}
+              <button onClick={() => pick(null)} className="absolute right-2 top-2 grid size-10 place-items-center rounded-full bg-night/80 text-white" aria-label="Retirer">
                 <X className="size-5" />
               </button>
             </div>
           ) : (
             <button
               onClick={() => input.current?.click()}
-              className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-sand text-muted hover:border-tomato hover:text-ink"
+              className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-sand text-muted hover:border-ink hover:text-ink"
             >
-              <ImagePlus className="size-8" />
-              <span className="font-semibold">Choisir une photo</span>
+              {kind === "video" ? <Film className="size-8" /> : <ImagePlus className="size-8" />}
+              <span className="font-semibold">{kind === "video" ? "Choisir une vidéo" : "Choisir une photo"}</span>
+              {kind === "video" && <span className="text-[12px]">{MAX_VIDEO_SECONDS} s et {MAX_VIDEO_MB} Mo maximum</span>}
             </button>
           )}
         </div>

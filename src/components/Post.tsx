@@ -5,14 +5,59 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { colorFor } from "@/lib/colors";
 import { AnimatePresence, motion } from "motion/react";
-import { BadgeCheck, Flag, Heart, Link2, MessageCircle, MoreHorizontal, Send } from "lucide-react";
-import { Avatar, Photo, Sheet, Spinner, Stars, cx } from "@/components/ui";
-import { addComment, listComments, report, toggleLike } from "@/lib/api";
+import { BadgeCheck, Flag, Link2, MessageCircle, MoreHorizontal, Send, Trash2 } from "lucide-react";
+import { Avatar, HapicyMark, Sheet, Spinner, Stars } from "@/components/ui";
+import { AutoVideo, MediaImage } from "@/components/Media";
+import { addComment, deletePost, listComments, report, toggleLike } from "@/lib/api";
 import { timeAgo } from "@/lib/format";
 import type { Comment, Post, Profile } from "@/lib/types";
 
 /* ------------------------------------------------------------------ */
-export function PostCard({ post, me, index, onComments }: { post: Post; me: Profile | null; index: number; onComments: () => void }) {
+/** Le "merci" de Hapicy : un petit smiley à la place du cœur. */
+export function MerciIcon({ on, className = "size-[27px]" }: { on: boolean; className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden>
+      <circle cx="16" cy="16" r="13" fill={on ? "#ffd43b" : "none"} stroke="#111" strokeWidth="2.4" />
+      <rect x="10.6" y="9.5" width="3" height="6" rx="1.5" fill="#111" />
+      <rect x="18.4" y="9.5" width="3" height="6" rx="1.5" fill="#111" />
+      <path d="M9.5 19 Q16 26 22.5 19" fill="none" stroke="#111" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function BigMerci({ show, k }: { show: boolean; k: number }) {
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.span
+          key={k}
+          initial={{ scale: 0.4, opacity: 0, rotate: -12 }}
+          animate={{ scale: 1, opacity: 1, rotate: 0 }}
+          exit={{ scale: 1.1, opacity: 0 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+          className="pointer-events-none absolute inset-0 z-10 grid place-items-center"
+        >
+          <HapicyMark plain className="size-28 drop-shadow-[4px_4px_0_rgba(17,17,17,0.9)]" />
+        </motion.span>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export function PostCard({
+  post,
+  me,
+  index,
+  onComments,
+  onDeleted,
+}: {
+  post: Post;
+  me: Profile | null;
+  index: number;
+  onComments: () => void;
+  onDeleted?: () => void;
+}) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [liked, setLiked] = useState(post.liked);
   const [likes, setLikes] = useState(post.likes);
   const [burst, setBurst] = useState(0);
@@ -63,11 +108,24 @@ export function PostCard({ post, me, index, onComments }: { post: Post; me: Prof
           {sub && <p className="truncate text-[12.5px] text-muted">{sub}</p>}
         </div>
         <div className="relative">
-          <button onClick={() => setMenu(!menu)} className="grid size-10 place-items-center rounded-full hover:bg-cream" aria-label="Options">
+          <button onClick={() => { setMenu(!menu); setConfirmDelete(false); }} className="grid size-10 place-items-center rounded-full hover:bg-cream" aria-label="Options">
             <MoreHorizontal className="size-5" />
           </button>
           {menu && (
-            <div className="absolute right-0 top-11 z-10 w-48 overflow-hidden rounded-2xl bg-paper shadow-float ring-1 ring-sand">
+            <div className="absolute right-0 top-11 z-10 w-56 overflow-hidden rounded-2xl bg-paper shadow-float">
+              {me && me.id === post.author.id && (
+                <button
+                  onClick={async () => {
+                    if (!confirmDelete) return setConfirmDelete(true);
+                    await deletePost(me.id, post.id);
+                    setMenu(false);
+                    onDeleted?.();
+                  }}
+                  className="flex w-full items-center gap-2 border-b border-sand px-4 py-3 text-left text-[14px] font-semibold text-red-700 hover:bg-cream"
+                >
+                  <Trash2 className="size-4" /> {confirmDelete ? "Confirmer la suppression" : "Supprimer"}
+                </button>
+              )}
               <button
                 disabled={reported}
                 onClick={async () => {
@@ -84,23 +142,17 @@ export function PostCard({ post, me, index, onComments }: { post: Post; me: Prof
         </div>
       </header>
 
+      {post.video_url && (
+        <div className="relative select-none" onDoubleClick={() => like(true)}>
+          <AutoVideo src={post.video_url} className="aspect-[4/5] w-full" />
+          <BigMerci show={bigHeart} k={burst} />
+        </div>
+      )}
+
       {post.image_url && (
         <div className="relative select-none" onDoubleClick={() => like(true)}>
-          <Photo src={post.image_url} className="aspect-[4/5] w-full sm:aspect-[4/4]" />
-          <AnimatePresence>
-            {bigHeart && (
-              <motion.span
-                key={burst}
-                initial={{ scale: 0.4, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 1.1, opacity: 0 }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
-                className="pointer-events-none absolute inset-0 grid place-items-center"
-              >
-                <Heart className="size-28 fill-tomato text-ink drop-shadow-xl" strokeWidth={1.5} />
-              </motion.span>
-            )}
-          </AnimatePresence>
+          <MediaImage src={post.image_url} className="aspect-[4/5] w-full sm:aspect-[4/4]" />
+          <BigMerci show={bigHeart} k={burst} />
         </div>
       )}
 
@@ -120,30 +172,27 @@ export function PostCard({ post, me, index, onComments }: { post: Post; me: Prof
           <p className="relative mt-5 text-[13px] font-medium text-white/70">
             {post.review.client_name ?? "Un client"} pour <b>{post.review.employee_name}</b> · partagé avec son accord
           </p>
-          <AnimatePresence>
-            {bigHeart && (
-              <motion.span
-                key={burst}
-                initial={{ scale: 0.4, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 1.1, opacity: 0 }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
-                className="pointer-events-none absolute inset-0 grid place-items-center"
-              >
-                <Heart className="size-28 fill-tomato text-ink drop-shadow-xl" strokeWidth={1.5} />
-              </motion.span>
-            )}
-          </AnimatePresence>
+          <BigMerci show={bigHeart} k={burst} />
         </div>
       )}
 
-      {!post.image_url && !post.review && post.body && (
-        <p className="whitespace-pre-line px-4 pb-1 text-[17px] leading-relaxed">{post.body}</p>
+      {!post.image_url && !post.video_url && !post.review && post.body && (
+        // Les "actus" texte sont présentées comme un petit ticket de comptoir
+        <div className="relative mx-3 select-none rounded-2xl bg-cream px-5 pb-5 pt-4 ring-[1.5px] ring-ink" onDoubleClick={() => like(true)}>
+          <div className="flex items-center justify-between border-b-[1.5px] border-dashed border-ink/40 pb-2 font-mono text-[11px] uppercase text-muted">
+            <span>Ticket n° {post.id.replace(/\W/g, "").slice(-4).toUpperCase().padStart(4, "0")}</span>
+            <span className="tabular-nums">
+              {new Date(post.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+            </span>
+          </div>
+          <p className="mt-3 whitespace-pre-line text-pretty font-display text-[19px] font-bold leading-snug">{post.body}</p>
+          <BigMerci show={bigHeart} k={burst} />
+        </div>
       )}
 
       {/* actions */}
       <div className="flex items-center gap-1 px-2 pt-1.5">
-        <button onClick={() => like()} aria-pressed={liked} aria-label="J'aime" className="grid size-11 place-items-center rounded-full">
+        <button onClick={() => like()} aria-pressed={liked} aria-label="Dire merci" className="grid size-11 place-items-center rounded-full">
           <motion.span
             key={`${liked}-${burst}`}
             initial={liked ? { scale: 0.6 } : false}
@@ -152,7 +201,7 @@ export function PostCard({ post, me, index, onComments }: { post: Post; me: Prof
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="grid"
           >
-            <Heart className={cx("size-[26px]", liked ? "fill-tomato text-ink" : "text-ink")} strokeWidth={2} />
+            <MerciIcon on={liked} />
           </motion.span>
         </button>
         <button onClick={onComments} aria-label="Commenter" className="grid size-11 place-items-center rounded-full">
@@ -173,8 +222,12 @@ export function PostCard({ post, me, index, onComments }: { post: Post; me: Prof
         </button>
       </div>
       <div className="px-4 pb-4">
-        {likes > 0 && <p className="font-display text-[14px] font-bold">{likes} j&apos;aime</p>}
-        {(post.image_url || post.review) && post.body && (
+        {likes > 0 && (
+          <p className="font-display text-[14px] font-bold">
+            <span className="tabular-nums">{likes}</span> merci{likes > 1 ? "s" : ""}
+          </p>
+        )}
+        {(post.image_url || post.video_url || post.review) && post.body && (
           <p className="mt-1 text-[14.5px] leading-snug">
             <b className="font-display font-bold">{name}</b> {post.body}
           </p>

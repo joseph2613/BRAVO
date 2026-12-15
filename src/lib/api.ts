@@ -11,8 +11,10 @@ import {
   DEMO_FOLLOWS,
   DEMO_LIKES,
   DEMO_POSTS,
+  DEMO_STORIES,
   DEMO_USERS,
   type DemoPost,
+  type DemoStory,
 } from "./demo-data";
 import type {
   CareerStep,
@@ -25,6 +27,8 @@ import type {
   PostKind,
   Profile,
   PublicReview,
+  Story,
+  StoryBg,
 } from "./types";
 import { canPublish } from "./types";
 
@@ -38,12 +42,13 @@ type DemoDb = {
   career: CareerStep[];
   feedbacks: Feedback[];
   posts: DemoPost[];
+  stories: DemoStory[];
   likes: { post_id: string; user_id: string }[];
   comments: { id: string; post_id: string; author_id: string; body: string; created_at: string }[];
   follows: { follower_id: string; followed_establishment_id: string | null; followed_profile_id: string | null }[];
   reports: { id: string; target: string; reason: string }[];
 };
-const KEY = "bravo-demo-db-v2";
+const KEY = "bravo-demo-db-v3";
 let memo: DemoDb | null = null;
 
 function fresh(): DemoDb {
@@ -54,6 +59,7 @@ function fresh(): DemoDb {
     career: DEMO_CAREER,
     feedbacks: DEMO_FEEDBACKS,
     posts: DEMO_POSTS,
+    stories: DEMO_STORIES,
     likes: DEMO_LIKES,
     comments: DEMO_COMMENTS,
     follows: DEMO_FOLLOWS,
@@ -336,6 +342,7 @@ export async function listPosts(tab: FeedTab, me: string | null): Promise<Post[]
           kind: p.kind,
           body: p.body,
           image_url: p.image_url,
+          video_url: p.video_url ?? null,
           review: fb && emp ? { ...toPublic(fb), employee_name: emp.first_name } : null,
           created_at: p.created_at,
           likes: likes.length,
@@ -349,7 +356,7 @@ export async function listPosts(tab: FeedTab, me: string | null): Promise<Post[]
   let q = sb()
     .from("posts")
     .select(
-      "id, kind, body, image_url, feedback_id, created_at, establishment_id, author_id, author:profiles(id, display_name, avatar_url, role), establishment:establishments(id, name, city), post_likes(user_id), post_comments(count)",
+      "id, kind, body, image_url, video_url, feedback_id, created_at, establishment_id, author_id, author:profiles(id, display_name, avatar_url, role), establishment:establishments(id, name, city), post_likes(user_id), post_comments(count)",
     )
     .order("created_at", { ascending: false })
     .limit(50);
@@ -367,6 +374,7 @@ export async function listPosts(tab: FeedTab, me: string | null): Promise<Post[]
     kind: PostKind;
     body: string | null;
     image_url: string | null;
+    video_url: string | null;
     feedback_id: string | null;
     created_at: string;
     author: Post["author"];
@@ -392,6 +400,7 @@ export async function listPosts(tab: FeedTab, me: string | null): Promise<Post[]
       kind: r.kind,
       body: r.body,
       image_url: r.image_url,
+      video_url: r.video_url,
       review: rv ? { ...rv, employee_name: emps.find((e) => e.id === rv.employee_id)?.first_name ?? "" } : null,
       created_at: r.created_at,
       likes: r.post_likes.length,
@@ -420,16 +429,17 @@ async function myEstablishmentIds(me: string): Promise<string[]> {
 }
 
 export async function uploadPhoto(me: string, file: File): Promise<string> {
+  return uploadMedia(me, file);
+}
+
+/** Dépose une photo ou une vidéo et renvoie son adresse. */
+export async function uploadMedia(me: string, file: File): Promise<string> {
   if (!hasSupabase) {
-    // En démo, la photo reste dans le navigateur (aperçu local).
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(new Error("Lecture de la photo impossible"));
-      reader.readAsDataURL(file);
-    });
+    // En démo, le fichier reste dans ce navigateur.
+    const { saveLocalMedia } = await import("./media");
+    return saveLocalMedia(file);
   }
-  const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+  const ext = file.name.split(".").pop()?.toLowerCase() || (file.type.startsWith("video") ? "mp4" : "jpg");
   const path = `${me}/${Date.now()}.${ext}`;
   check(await sb().storage.from("photos").upload(path, file, { contentType: file.type, upsert: false }));
   return sb().storage.from("photos").getPublicUrl(path).data.publicUrl;
@@ -437,7 +447,14 @@ export async function uploadPhoto(me: string, file: File): Promise<string> {
 
 export async function createPost(
   me: string,
-  input: { kind: PostKind; body: string; image_url: string | null; establishment_id: string | null; feedback_id?: string | null },
+  input: {
+    kind: PostKind;
+    body: string;
+    image_url: string | null;
+    video_url?: string | null;
+    establishment_id: string | null;
+    feedback_id?: string | null;
+  },
 ) {
   if (!hasSupabase) {
     if (!canPublish(db().users[me]?.role)) throw new Error("Seuls les professionnels et les établissements peuvent publier.");
@@ -448,6 +465,7 @@ export async function createPost(
       kind: input.kind,
       body: input.body,
       image_url: input.image_url,
+      video_url: input.video_url ?? null,
       feedback_id: input.feedback_id ?? null,
       created_at: new Date().toISOString(),
     });
@@ -678,4 +696,81 @@ export async function listActivity(me: Profile): Promise<Activity[]> {
   }
 
   return out.sort((a, b) => b.at.localeCompare(a.at));
+}
+
+export async function deletePost(me: string, postId: string) {
+  if (!hasSupabase) {
+    const d = db();
+    d.posts = d.posts.filter((p) => !(p.id === postId && p.author_id === me));
+    save();
+    return wait(null);
+  }
+  check(await sb().from("posts").delete().eq("id", postId).eq("author_id", me));
+}
+
+/* ------------------------------------------------------------------ */
+/* Stories (24 h) : publiées par les pros de salle et les établissements */
+/* ------------------------------------------------------------------ */
+const DAY = 24 * 3600 * 1000;
+
+export async function listStories(): Promise<Story[]> {
+  if (!hasSupabase) {
+    const d = db();
+    const now = Date.now();
+    return wait(
+      d.stories
+        // Les stories d'exemple restent "récentes" pour que la démo ne soit jamais vide.
+        .map((s) => (/^s\d+$/.test(s.id) ? { ...s, created_at: new Date(now - ((now - new Date(s.created_at).getTime()) % (20 * 3600 * 1000))).toISOString() } : s))
+        .filter((s) => now - new Date(s.created_at).getTime() < DAY)
+        .sort((a, b) => a.created_at.localeCompare(b.created_at))
+        .map((s): Story => {
+          const a = d.users[s.author_id] ?? { id: s.author_id, display_name: "Membre", avatar_url: null, role: "membre" as const };
+          const est = s.establishment_id ? d.establishments.find((e) => e.id === s.establishment_id) ?? null : null;
+          return {
+            id: s.id,
+            author: { id: a.id, display_name: a.display_name, avatar_url: a.avatar_url, role: a.role },
+            establishment: est ? { id: est.id, name: est.name, city: est.city } : null,
+            media_type: s.media_type,
+            media_url: s.media_url,
+            body: s.body,
+            bg: s.bg,
+            created_at: s.created_at,
+            expires_at: new Date(new Date(s.created_at).getTime() + DAY).toISOString(),
+          };
+        }),
+    );
+  }
+  return check(
+    await sb()
+      .from("stories")
+      .select(
+        "id, media_type, media_url, body, bg, created_at, expires_at, author:profiles(id, display_name, avatar_url, role), establishment:establishments(id, name, city)",
+      )
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending: true })
+      .limit(200),
+  ) as unknown as Story[];
+}
+
+export async function createStory(
+  me: string,
+  input: { media_type: Story["media_type"]; media_url: string | null; body: string | null; bg: StoryBg; establishment_id: string | null },
+) {
+  if (!hasSupabase) {
+    if (!canPublish(db().users[me]?.role)) throw new Error("Seuls les professionnels et les établissements peuvent publier une story.");
+    db().stories.push({ id: uid(), author_id: me, created_at: new Date().toISOString(), ...input });
+    save();
+    return wait(null);
+  }
+  check(await sb().from("stories").insert({ author_id: me, ...input }));
+}
+
+export async function deleteStory(me: string, id: string) {
+  if (!hasSupabase) {
+    const d = db();
+    d.stories = d.stories.filter((s) => !(s.id === id && s.author_id === me));
+    save();
+    return wait(null);
+  }
+  check(await sb().from("stories").delete().eq("id", id).eq("author_id", me));
 }

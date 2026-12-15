@@ -68,7 +68,7 @@ export type PublicReview = Pick<
   "id" | "employee_id" | "establishment_id" | "rating" | "qualities" | "message" | "client_name" | "created_at"
 >;
 
-export type PostKind = "photo" | "actu" | "avis";
+export type PostKind = "photo" | "video" | "actu" | "avis";
 
 export type Post = {
   id: string;
@@ -77,6 +77,7 @@ export type Post = {
   kind: PostKind;
   body: string | null;
   image_url: string | null;
+  video_url: string | null;
   review: (PublicReview & { employee_name: string }) | null;
   created_at: string;
   likes: number;
@@ -104,3 +105,16 @@ export type FeedbackInput = {
 
 /** Seuls les pros de salle et les établissements publient. */
 export const canPublish = (role: Role | undefined | null) => role === "professionnel" || role === "restaurateur";
+
+export type StoryBg = "jaune" | "noir" | "blanc";
+export type Story = {
+  id: string;
+  author: Pick<Profile, "id" | "display_name" | "avatar_url" | "role">;
+  establishment: Pick<Establishment, "id" | "name" | "city"> | null;
+  media_type: "image" | "video" | "text";
+  media_url: string | null;
+  body: string | null;
+  bg: StoryBg;
+  created_at: string;
+  expires_at: string;
+};

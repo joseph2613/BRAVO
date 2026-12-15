@@ -13,7 +13,7 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 
 do $$ begin
-  create type public.post_kind as enum ('photo', 'actu', 'avis');
+  create type public.post_kind as enum ('photo', 'video', 'actu', 'avis');
 exception when duplicate_object then null; end $$;
 
 -- ---------- Profils (1 par compte) ----------
@@ -132,9 +132,28 @@ create table if not exists public.posts (
   kind public.post_kind not null default 'actu',
   body text check (char_length(body) <= 2000),
   image_url text,
+  video_url text,
   feedback_id uuid references public.feedbacks(id) on delete set null,
   created_at timestamptz not null default now()
 );
+-- Mises à jour d'une base déjà créée
+alter type public.post_kind add value if not exists 'video';
+alter table public.posts add column if not exists video_url text;
+
+-- Stories : visibles 24 h, publiées par les pros de salle et les établissements
+create table if not exists public.stories (
+  id uuid primary key default gen_random_uuid(),
+  author_id uuid not null references public.profiles(id) on delete cascade,
+  establishment_id uuid references public.establishments(id) on delete set null,
+  media_type text not null check (media_type in ('image', 'video', 'text')),
+  media_url text,
+  body text check (char_length(body) <= 300),
+  bg text not null default 'jaune' check (bg in ('jaune', 'noir', 'blanc')),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '24 hours',
+  check (media_type = 'text' and body is not null or media_type <> 'text' and media_url is not null)
+);
+create index if not exists stories_expires_idx on public.stories (expires_at);
 
 create table if not exists public.post_likes (
   post_id uuid not null references public.posts(id) on delete cascade,
@@ -316,6 +335,20 @@ create policy "post cree par auteur" on public.posts for insert to authenticated
     and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role in ('professionnel', 'restaurateur'))
     and (establishment_id is null or establishment_id in (select public.my_establishments()))
   );
+alter table public.stories enable row level security;
+drop policy if exists "stories visibles 24h" on public.stories;
+create policy "stories visibles 24h" on public.stories for select using (expires_at > now());
+drop policy if exists "story creee par pro ou etablissement" on public.stories;
+create policy "story creee par pro ou etablissement" on public.stories for insert to authenticated
+  with check (
+    author_id = auth.uid()
+    and expires_at <= now() + interval '24 hours 1 minute'
+    and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role in ('professionnel', 'restaurateur'))
+    and (establishment_id is null or establishment_id in (select public.my_establishments()))
+  );
+drop policy if exists "story supprimee par auteur" on public.stories;
+create policy "story supprimee par auteur" on public.stories for delete using (author_id = auth.uid());
+
 drop policy if exists "post supprime par auteur" on public.posts;
 create policy "post supprime par auteur" on public.posts for delete using (author_id = auth.uid());
 
@@ -344,8 +377,9 @@ create policy "ne plus suivre par soi" on public.follows for delete using (follo
 -- Stockage des photos (Supabase Storage)
 -- Chaque personne dépose ses photos dans un dossier à son nom : photos/<son id>/...
 -- =====================================================================
-insert into storage.buckets (id, name, public) values ('photos', 'photos', true)
-on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('photos', 'photos', true, 52428800, array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime', 'video/webm'])
+on conflict (id) do update set file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "photos lisibles" on storage.objects;
 create policy "photos lisibles" on storage.objects for select using (bucket_id = 'photos');

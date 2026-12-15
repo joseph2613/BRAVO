@@ -107,9 +107,10 @@ export type DemoPost = {
   id: string;
   author_id: string;
   establishment_id: string | null;
-  kind: "photo" | "actu" | "avis";
+  kind: "photo" | "video" | "actu" | "avis";
   body: string | null;
   image_url: string | null;
+  video_url?: string | null;
   feedback_id: string | null;
   created_at: string;
 };
@@ -117,6 +118,7 @@ export type DemoPost = {
 const firstPublic = (emp: string) => DEMO_FEEDBACKS.find((f) => f.employee_id === emp && f.public_consent)?.id ?? null;
 
 export const DEMO_POSTS: DemoPost[] = [
+  { id: "p0", author_id: "u-nina", establishment_id: "petit-zinc", kind: "video", body: "Le cocktail de la semaine, secoué avec amour. Qui vient goûter ?", image_url: null, video_url: "/demo/cocktail.mp4", feedback_id: null, created_at: hoursAgo(1.5) },
   { id: "p1", author_id: "u-joseph", establishment_id: "maison-lumiere", kind: "photo", body: "Nouvelle carte d'hiver dès ce soir : velouté de potimarron, magret aux figues. Toute l'équipe vous attend.", image_url: "demo:plat", feedback_id: null, created_at: hoursAgo(3) },
   { id: "p2", author_id: "u-sofia", establishment_id: "maison-lumiere", kind: "actu", body: "Deux ans aujourd'hui à Maison Lumière. Merci à tous les clients qui prennent le temps de dire bravo, ça porte vraiment.", image_url: null, feedback_id: null, created_at: hoursAgo(7) },
   { id: "p3", author_id: "u-zinc", establishment_id: "petit-zinc", kind: "avis", body: "Un retour qui fait chaud au cœur, partagé avec l'accord du client.", image_url: null, feedback_id: firstPublic("nina"), created_at: hoursAgo(20) },
@@ -145,4 +147,22 @@ export const DEMO_FOLLOWS = [
   { follower_id: "u-camille", followed_establishment_id: "maison-lumiere", followed_profile_id: null },
   { follower_id: "u-sofia", followed_establishment_id: "petit-zinc", followed_profile_id: null },
   { follower_id: "u-joseph", followed_establishment_id: null, followed_profile_id: "u-nina" },
+];
+
+export type DemoStory = {
+  id: string;
+  author_id: string;
+  establishment_id: string | null;
+  media_type: "image" | "video" | "text";
+  media_url: string | null;
+  body: string | null;
+  bg: "jaune" | "noir" | "blanc";
+  created_at: string;
+};
+
+export const DEMO_STORIES: DemoStory[] = [
+  { id: "s1", author_id: "u-nina", establishment_id: "petit-zinc", media_type: "video", media_url: "/demo/story-cocktail.mp4", body: "Happy hour 18 h – 20 h", bg: "noir", created_at: hoursAgo(2) },
+  { id: "s2", author_id: "u-sofia", establishment_id: "maison-lumiere", media_type: "text", media_url: null, body: "Complet ce soir ! Merci à tous, on vous attend demain dès 19 h.", bg: "jaune", created_at: hoursAgo(4) },
+  { id: "s3", author_id: "u-joseph", establishment_id: "maison-lumiere", media_type: "image", media_url: "demo:plat", body: "Le plat du jour", bg: "blanc", created_at: hoursAgo(5) },
+  { id: "s4", author_id: "u-joseph", establishment_id: "maison-lumiere", media_type: "text", media_url: null, body: "On recrute un·e commis de salle. Écrivez-nous !", bg: "noir", created_at: hoursAgo(6) },
 ];

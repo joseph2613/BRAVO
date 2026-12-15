@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { Heart, MessageCircle, Sparkles } from "lucide-react";
+import { MerciIcon } from "@/components/Post";
 import { AppFrame, Avatar, Button, Spinner, Stars } from "@/components/ui";
 import { listActivity, type Activity } from "@/lib/api";
 import { euros, timeAgo } from "@/lib/format";
@@ -44,7 +45,7 @@ export default function ActivitePage() {
       <AppFrame title="Activité">
         <div className="px-6 py-16 text-center">
           <Heart className="mx-auto size-12 text-ink" />
-          <h1 className="mt-4 text-balance font-display text-2xl font-extrabold">Vos mercis et vos j&apos;aime, ici</h1>
+          <h1 className="mt-4 text-balance font-display text-2xl font-extrabold">Vos mercis et vos commentaires, ici</h1>
           <p className="mt-2 text-pretty text-muted">Créez un compte gratuit pour suivre ce qui se passe autour de vous.</p>
           <Link href="/inscription?role=membre" className="mt-6 inline-block">
             <Button>Créer mon compte</Button>
@@ -64,7 +65,7 @@ export default function ActivitePage() {
           <h1 className="mt-4 text-balance font-display text-2xl font-extrabold">Rien de neuf pour l&apos;instant</h1>
           {canPublish(user.role) ? (
             <>
-              <p className="mt-2 text-pretty text-muted">Publiez une photo ou une actu : les j&apos;aime et commentaires arriveront ici.</p>
+              <p className="mt-2 text-pretty text-muted">Publiez une photo ou une actu : les mercis et les commentaires arriveront ici.</p>
               <Link href="/communaute#publier" className="mt-6 inline-block">
                 <Button>Publier</Button>
               </Link>
@@ -132,11 +133,11 @@ function Row({ a }: { a: Activity }) {
       <span className="relative shrink-0">
         <Avatar name={a.who} src={a.avatar} size={44} />
         <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-paper ring-2 ring-paper">
-          {a.kind === "like" ? <Heart className="size-3.5 fill-tomato text-ink" /> : <MessageCircle className="size-3.5 text-ink" />}
+          {a.kind === "like" ? <MerciIcon on className="size-4" /> : <MessageCircle className="size-3.5 text-ink" />}
         </span>
       </span>
       <p className="min-w-0 flex-1 text-pretty text-[14px] leading-snug">
-        <b>{a.who}</b> {a.kind === "like" ? "a aimé votre publication" : <>a commenté : <span className="line-clamp-1 inline">{a.body}</span></>}
+        <b>{a.who}</b> {a.kind === "like" ? "a dit merci pour votre publication" : <>a commenté : <span className="line-clamp-1 inline">{a.body}</span></>}
         <span className="text-muted"> · {timeAgo(a.at)}</span>
       </p>
     </Link>

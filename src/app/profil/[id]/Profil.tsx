@@ -3,15 +3,18 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Briefcase, Grid3x3, Heart, Lock, Plus, QrCode, Sparkles, TrendingUp } from "lucide-react";
-import { AppFrame, Avatar, Button, Card, Photo, Sheet, Spinner, Tabs, cx } from "@/components/ui";
+import { Briefcase, Film, Grid3x3, Lock, Plus, QrCode, Sparkles, TrendingUp } from "lucide-react";
+import { AppFrame, Avatar, Button, Card, HapicyMark, Sheet, Spinner, Tabs, cx } from "@/components/ui";
 import { MiniBars, QualityBars } from "@/components/Charts";
 import { ReviewCard } from "@/components/ReviewCard";
 import { QrBadge } from "@/components/QrBadge";
+import { PinsShelf, computePins } from "@/components/Pins";
+import { MediaImage } from "@/components/Media";
 import { Field } from "@/components/AuthCard";
 import { addCareerStep, getEmployee, listFeedbacks, listFollows, listPostsByAuthor, listPublicReviews, setFollow } from "@/lib/api";
 import { euros, fullName, monthName } from "@/lib/format";
 import { useSession } from "@/lib/session";
+import { useMediaUrl } from "@/lib/media";
 import { colorFor } from "@/lib/colors";
 import { computeStats, perDay } from "@/lib/stats";
 import type { CareerStep, Employee, Establishment, Feedback, Post, PublicReview } from "@/lib/types";
@@ -146,7 +149,7 @@ export default function Profil({ id }: { id: string }) {
               </Button>
               <Link href={`/merci/${emp.id}`} className="flex-1">
                 <Button variant="ghost" className="min-h-10 w-full rounded-xl text-sm">
-                  <Heart className="size-4" /> Dire merci
+                  <HapicyMark plain className="size-4" /> Dire merci
                 </Button>
               </Link>
             </>
@@ -168,6 +171,8 @@ export default function Profil({ id }: { id: string }) {
             ))}
           </div>
         )}
+        <PinsShelf pins={computePins(privileged ? feedbacks ?? [] : publicReviews, emp.started_at)} name={emp.first_name} />
+
         {isBoss && !isSelf && (
           <p className="mt-4 rounded-2xl bg-blush px-3.5 py-2.5 text-[12.5px] text-ink">
             Vue responsable : les notes sont un repère, jamais un critère seul de sanction ou de rémunération.
@@ -254,8 +259,13 @@ export default function Profil({ id }: { id: string }) {
           <div className="-mx-4 mt-3 grid grid-cols-3 gap-0.5 sm:mx-0 sm:overflow-hidden sm:rounded-2xl">
             {posts.map((p) => (
               <Link key={p.id} href={`/communaute#post-${p.id}`} className="relative aspect-square overflow-hidden bg-sand transition active:opacity-80">
-                {p.image_url ? (
-                  <Photo src={p.image_url} className="size-full" />
+                {p.video_url ? (
+                  <>
+                    <PreviewVideo src={p.video_url} />
+                    <Film className="absolute right-1.5 top-1.5 size-4 text-white drop-shadow" aria-label="Vidéo" />
+                  </>
+                ) : p.image_url ? (
+                  <MediaImage src={p.image_url} className="size-full" />
                 ) : (
                   <div className="grid size-full place-items-center p-2.5 text-center" style={{ background: colorFor(p.id) }}>
                     <p className="line-clamp-4 text-pretty font-display text-[12px] font-bold leading-snug text-white">
@@ -265,7 +275,7 @@ export default function Profil({ id }: { id: string }) {
                 )}
                 {p.likes > 0 && (
                   <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 text-[11px] font-bold text-white drop-shadow">
-                    <Heart className="size-3 fill-white" /> <span className="tabular-nums">{p.likes}</span>
+                    <span aria-hidden>☺</span> <span className="tabular-nums">{p.likes}</span>
                   </span>
                 )}
               </Link>
@@ -370,4 +380,10 @@ function AddStepSheet({
       </form>
     </Sheet>
   );
+}
+
+function PreviewVideo({ src }: { src: string }) {
+  const url = useMediaUrl(src);
+  if (!url) return <div className="size-full bg-ink" />;
+  return <video src={`${url}#t=0.5`} muted playsInline preload="metadata" className="size-full object-cover" />;
 }
