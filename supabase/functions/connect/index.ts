@@ -1,5 +1,7 @@
 // Supabase Edge Function "connect" : un·e salarié·e connecté·e active ses virements (Stripe Connect Express, mode test).
 // verify_jwt = true (appelée avec la session de l'utilisateur). Secret : STRIPE_SECRET_KEY (sk_test_…).
+// Comptes créés avec l'API Accounts v2 (Stripe refuse désormais POST /v1/accounts pour les nouvelles plateformes).
+// Les endpoints v1 (login_links, transfer_data[destination] des paiements) restent compatibles avec les comptes v2.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const STRIPE_KEY = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
@@ -26,7 +28,30 @@ async function stripe<T>(path: string, params?: Record<string, string | number |
   return j as T;
 }
 
-type Account = { id: string; charges_enabled: boolean; payouts_enabled: boolean; capabilities?: Record<string, string> };
+const STRIPE_V2_VERSION = "2026-12-16.endive";
+async function stripeV2<T>(path: string, body?: unknown, method = "POST"): Promise<T> {
+  const res = await fetch(`https://api.stripe.com/v2/${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${STRIPE_KEY}`,
+      "Stripe-Version": STRIPE_V2_VERSION,
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await res.json();
+  if (!res.ok) throw new Error(j?.error?.message ?? "Erreur Stripe");
+  return j as T;
+}
+
+type CapStatus = { status?: string };
+type AccountV2 = {
+  id: string;
+  configuration?: {
+    recipient?: { capabilities?: { stripe_balance?: { stripe_transfers?: CapStatus; payouts?: CapStatus } } };
+  };
+};
+type AccountV1 = { id: string; payouts_enabled: boolean; capabilities?: Record<string, string> };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -50,8 +75,12 @@ Deno.serve(async (req) => {
     // État des virements (et mise à jour depuis Stripe)
     if (body.action === "status") {
       if (!row) return json({ connected: false, payouts_enabled: false });
-      const acct = await stripe<Account>(`accounts/${row.stripe_account_id}`, undefined, "GET");
-      const ready = acct.payouts_enabled && acct.capabilities?.transfers === "active";
+      const id = row.stripe_account_id as string;
+      const acct = await stripeV2<AccountV2>(`core/accounts/${id}?include=configuration.recipient`, undefined, "GET");
+      const transfers = acct.configuration?.recipient?.capabilities?.stripe_balance?.stripe_transfers?.status;
+      // Vue v1 du même compte : payouts_enabled = l'argent peut partir vers sa banque.
+      const v1 = await stripe<AccountV1>(`accounts/${id}`, undefined, "GET");
+      const ready = transfers === "active" && v1.payouts_enabled;
       if (ready !== row.payouts_enabled) {
         await admin.from("employee_payouts").update({ payouts_enabled: ready, updated_at: new Date().toISOString() }).eq("employee_id", emp.id);
       }
@@ -64,28 +93,38 @@ Deno.serve(async (req) => {
       if (!ALLOWED_ORIGINS.some((r) => r.test(origin))) return json({ error: "Demande invalide" }, 400);
       let accountId = row?.stripe_account_id as string | undefined;
       if (!accountId) {
-        const acct = await stripe<Account>("accounts", {
-          type: "express",
-          country: "FR",
-          email: u.user.email ?? "",
-          "business_type": "individual",
-          "individual[first_name]": emp.first_name,
-          ...(emp.last_name ? { "individual[last_name]": emp.last_name } : {}),
-          "capabilities[transfers][requested]": true,
-          "capabilities[card_payments][requested]": true,
-          "business_profile[product_description]": "Pourboires reçus via Hapicy",
-          "business_profile[mcc]": "5812",
-          "metadata[employee_id]": emp.id,
+        const displayName = [emp.first_name, emp.last_name].filter(Boolean).join(" ");
+        const acct = await stripeV2<AccountV2>("core/accounts", {
+          ...(u.user.email ? { contact_email: u.user.email } : {}),
+          display_name: displayName || undefined,
+          // Rien d'autre sur l'identité : en France, Stripe exige un "account token" si la plateforme
+          // envoie elle-même ces infos. L'employé·e les saisit dans le formulaire Stripe.
+          identity: { country: "fr" },
+          dashboard: "express",
+          defaults: {
+            currency: "eur",
+            responsibilities: { fees_collector: "application", losses_collector: "application" },
+          },
+          configuration: {
+            merchant: { capabilities: { card_payments: { requested: true } } },
+            recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } },
+          },
+          metadata: { employee_id: emp.id },
         });
         accountId = acct.id;
         const { error } = await admin.from("employee_payouts").insert({ employee_id: emp.id, stripe_account_id: accountId });
         if (error) throw new Error(error.message);
       }
-      const link = await stripe<{ url: string }>("account_links", {
+      const link = await stripeV2<{ url: string }>("core/account_links", {
         account: accountId,
-        type: "account_onboarding",
-        refresh_url: `${origin}/moi?virements=relancer`,
-        return_url: `${origin}/moi?virements=retour`,
+        use_case: {
+          type: "account_onboarding",
+          account_onboarding: {
+            configurations: ["merchant", "recipient"],
+            refresh_url: `${origin}/moi?virements=relancer`,
+            return_url: `${origin}/moi?virements=retour`,
+          },
+        },
       });
       return json({ url: link.url });
     }
