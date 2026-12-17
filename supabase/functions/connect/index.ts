@@ -51,7 +51,6 @@ type AccountV2 = {
     recipient?: { capabilities?: { stripe_balance?: { stripe_transfers?: CapStatus; payouts?: CapStatus } } };
   };
 };
-type AccountV1 = { id: string; payouts_enabled: boolean; capabilities?: Record<string, string> };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -78,9 +77,7 @@ Deno.serve(async (req) => {
       const id = row.stripe_account_id as string;
       const acct = await stripeV2<AccountV2>(`core/accounts/${id}?include=configuration.recipient`, undefined, "GET");
       const transfers = acct.configuration?.recipient?.capabilities?.stripe_balance?.stripe_transfers?.status;
-      // Vue v1 du même compte : payouts_enabled = l'argent peut partir vers sa banque.
-      const v1 = await stripe<AccountV1>(`accounts/${id}`, undefined, "GET");
-      const ready = transfers === "active" && v1.payouts_enabled;
+      const ready = transfers === "active";
       if (ready !== row.payouts_enabled) {
         await admin.from("employee_payouts").update({ payouts_enabled: ready, updated_at: new Date().toISOString() }).eq("employee_id", emp.id);
       }
@@ -93,12 +90,10 @@ Deno.serve(async (req) => {
       if (!ALLOWED_ORIGINS.some((r) => r.test(origin))) return json({ error: "Demande invalide" }, 400);
       let accountId = row?.stripe_account_id as string | undefined;
       if (!accountId) {
-        const displayName = [emp.first_name, emp.last_name].filter(Boolean).join(" ");
+        // Compte "recipient" seul : suffit pour recevoir les pourboires (paiements avec transfer_data[destination]).
+        // Pas de configuration merchant, ni nom/email : une plateforme FR ne peut pas les envoyer sans account token.
         const acct = await stripeV2<AccountV2>("core/accounts", {
-          ...(u.user.email ? { contact_email: u.user.email } : {}),
-          display_name: displayName || undefined,
-          // Rien d'autre sur l'identité : en France, Stripe exige un "account token" si la plateforme
-          // envoie elle-même ces infos. L'employé·e les saisit dans le formulaire Stripe.
+          // L'employé·e saisit son identité dans le formulaire Stripe.
           identity: { country: "fr" },
           dashboard: "express",
           defaults: {
@@ -106,7 +101,6 @@ Deno.serve(async (req) => {
             responsibilities: { fees_collector: "application", losses_collector: "application" },
           },
           configuration: {
-            merchant: { capabilities: { card_payments: { requested: true } } },
             recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } },
           },
           metadata: { employee_id: emp.id },
@@ -120,7 +114,7 @@ Deno.serve(async (req) => {
         use_case: {
           type: "account_onboarding",
           account_onboarding: {
-            configurations: ["merchant", "recipient"],
+            configurations: ["recipient"],
             refresh_url: `${origin}/moi?virements=relancer`,
             return_url: `${origin}/moi?virements=retour`,
           },
