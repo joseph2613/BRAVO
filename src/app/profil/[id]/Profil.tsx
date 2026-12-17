@@ -123,7 +123,10 @@ export default function Profil({ id }: { id: string }) {
           {emp.job_title}
           {est && (
             <>
-              {" "}chez <b className="font-semibold">{est.name}</b>
+              {" "}chez{" "}
+              <Link href={`/etablissement/${est.id}`} className="font-semibold underline decoration-tomato decoration-2 underline-offset-2">
+                {est.name}
+              </Link>
               {est.city ? ` · ${est.city}` : ""}
             </>
           )}

@@ -43,7 +43,7 @@ export function MerciDuJour({ people }: { people: Person[] }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
       aria-label="Merci du jour"
-      className="mx-4 mt-2 rounded-3xl bg-paper p-4 shadow-card"
+      className="mx-3 mt-2 min-w-0 rounded-3xl bg-paper p-4 shadow-card sm:mx-0"
     >
       <div className="flex items-center justify-between">
         <span className="inline-flex -rotate-2 items-center gap-1.5 rounded-md bg-tomato px-2.5 py-1 font-display text-[12px] font-extrabold text-black ring-[1.5px] ring-ink">

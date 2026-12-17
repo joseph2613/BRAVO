@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BadgeCheck, Film, ImagePlus, Newspaper, Star, X } from "lucide-react";
+import { BadgeCheck, Film, ImagePlus, Newspaper, Search, Star, X } from "lucide-react";
 import { AppFrame, Avatar, Button, Sheet, Spinner, Stars, Tabs, cx } from "@/components/ui";
 import { CommentsSheet, PostCard } from "@/components/Post";
 import { StoryRow } from "@/components/Stories";
@@ -91,6 +91,15 @@ export default function Communaute() {
 
   return (
     <AppFrame flush>
+      {/* ---------- Barre de recherche ---------- */}
+      <Link
+        href="/recherche"
+        className="mx-4 mt-1 flex h-12 items-center gap-2.5 rounded-2xl bg-paper px-4 text-[15px] text-muted ring-[1.5px] ring-ink transition active:scale-[0.99]"
+      >
+        <Search className="size-[18px] text-ink" strokeWidth={2.4} />
+        <span className="truncate">Rechercher un lieu, une personne…</span>
+      </Link>
+
       {/* ---------- Stories ---------- */}
       <StoryRow me={user} people={people} />
 
@@ -111,7 +120,7 @@ export default function Communaute() {
       )}
 
       {/* ---------- Fil ---------- */}
-      <div className="mt-2 grid gap-2 sm:gap-4">
+      <div className="mt-2 grid min-w-0 grid-cols-1 gap-3 sm:gap-4">
         {tab === "pour-vous" && <MerciDuJour people={people} />}
         {!posts ? (
           <Spinner />
@@ -164,7 +173,7 @@ function Suggestions({
   const list = estabs.filter((e) => e.owner_id !== me?.id);
   if (!list.length) return null;
   return (
-    <section className="bg-paper py-4 sm:rounded-3xl sm:shadow-card">
+    <section className="mx-3 rounded-3xl bg-paper py-4 shadow-card sm:mx-0">
       <div className="flex items-center justify-between px-4">
         <h2 className="font-display text-[15px] font-extrabold">Suggestions pour vous</h2>
       </div>
@@ -173,14 +182,16 @@ function Suggestions({
           const on = followed.includes(e.id);
           return (
             <div key={e.id} className="flex w-40 shrink-0 snap-start flex-col items-center rounded-2xl border border-sand p-4 text-center">
-              <Avatar name={e.name} size={64} />
-              <p className="mt-2 flex w-full items-center justify-center gap-1 truncate font-display text-[14px] font-bold">
-                <span className="truncate">{e.name}</span>
-                <BadgeCheck className="size-4 shrink-0 fill-tomato text-black" />
-              </p>
-              <p className="w-full truncate text-[12px] text-muted">
-                {e.kind} · {e.city}
-              </p>
+              <Link href={`/etablissement/${e.id}`} className="flex w-full flex-col items-center">
+                <Avatar name={e.name} size={64} />
+                <p className="mt-2 flex w-full items-center justify-center gap-1 truncate font-display text-[14px] font-bold">
+                  <span className="truncate">{e.name}</span>
+                  <BadgeCheck className="size-4 shrink-0 fill-tomato text-black" />
+                </p>
+                <p className="w-full truncate text-[12px] text-muted">
+                  {e.kind} · {e.city}
+                </p>
+              </Link>
               <button
                 onClick={() => onFollow(e.id)}
                 className={cx(

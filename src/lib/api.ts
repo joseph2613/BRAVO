@@ -48,7 +48,7 @@ type DemoDb = {
   follows: { follower_id: string; followed_establishment_id: string | null; followed_profile_id: string | null }[];
   reports: { id: string; target: string; reason: string }[];
 };
-const KEY = "bravo-demo-db-v3";
+const KEY = "bravo-demo-db-v4";
 let memo: DemoDb | null = null;
 
 function fresh(): DemoDb {
@@ -773,4 +773,79 @@ export async function deleteStory(me: string, id: string) {
     return wait(null);
   }
   check(await sb().from("stories").delete().eq("id", id).eq("author_id", me));
+}
+
+/* ------------------------------------------------------------------ */
+/* Recherche                                                           */
+/* ------------------------------------------------------------------ */
+export type SearchResults = {
+  places: (Establishment & { team: number })[];
+  people: (Employee & { establishment_name: string; city: string | null })[];
+  posts: Post[];
+};
+
+const norm = (t: string | null | undefined) =>
+  (t ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+export async function search(q: string, me: string | null): Promise<SearchResults> {
+  const term = q.trim();
+  if (!hasSupabase) {
+    const d = db();
+    const words = norm(term).split(/\s+/).filter(Boolean);
+    const hit = (...fields: (string | null | undefined)[]) => {
+      const hay = norm(fields.join(" "));
+      return words.every((w) => hay.includes(w));
+    };
+    const places = d.establishments
+      .filter((e) => !words.length || hit(e.name, e.city, e.kind))
+      .map((e) => ({ ...e, team: d.employees.filter((x) => x.establishment_id === e.id && x.active).length }));
+    const people = d.employees
+      .filter((e) => e.active)
+      .map((e) => {
+        const est = d.establishments.find((x) => x.id === e.establishment_id);
+        return { ...e, establishment_name: est?.name ?? "", city: est?.city ?? null };
+      })
+      .filter((e) => !words.length || hit(e.first_name, e.last_name, e.job_title, e.establishment_name, e.city));
+    const posts = words.length ? (await listPosts("pour-vous", me)).filter((p) => hit(p.body, p.author.display_name, p.establishment?.name)) : [];
+    return wait({ places, people, posts });
+  }
+  const like = `%${term.replace(/[%_,()]/g, " ")}%`;
+  const [places, people, posts] = await Promise.all([
+    sb()
+      .from("establishments")
+      .select("*, employees(count)")
+      .or(term ? `name.ilike.${like},city.ilike.${like},kind.ilike.${like}` : "id.not.is.null")
+      .limit(30),
+    sb()
+      .from("employees")
+      .select("*, establishment:establishments(name, city)")
+      .eq("active", true)
+      .or(term ? `first_name.ilike.${like},last_name.ilike.${like},job_title.ilike.${like}` : "id.not.is.null")
+      .limit(30),
+    term ? listPosts("pour-vous", me) : Promise.resolve([] as Post[]),
+  ]);
+  type P = Establishment & { employees: { count: number }[] };
+  type E = Employee & { establishment: { name: string; city: string | null } | null };
+  return {
+    places: ((places.data ?? []) as P[]).map(({ employees, ...e }) => ({ ...e, team: employees?.[0]?.count ?? 0 })),
+    people: ((people.data ?? []) as E[]).map(({ establishment, ...e }) => ({
+      ...e,
+      establishment_name: establishment?.name ?? "",
+      city: establishment?.city ?? null,
+    })),
+    posts: (posts as Post[]).filter((p) => norm(p.body).includes(norm(term))),
+  };
+}
+
+/** Page d'un établissement : son équipe, ses avis publics, ses publications. */
+export async function getPlace(id: string, me: string | null) {
+  const place = await getEstablishment(id);
+  if (!place) return null;
+  const team = (await listTeam(id)).filter((e) => e.active);
+  const reviews = (await Promise.all(team.map((e) => listPublicReviews(e.id)))).flat().sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const posts = (await listPosts("pour-vous", me)).filter((p) => p.establishment?.id === id);
+  return { place, team, reviews, posts };
 }

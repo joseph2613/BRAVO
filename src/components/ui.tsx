@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { motion } from "motion/react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { ChevronLeft, Heart, Home, LayoutGrid, LogIn, Plus, ScanLine, Star, UserRound, X } from "lucide-react";
+import { ChevronLeft, Heart, Home, LayoutGrid, LogIn, Plus, ScanLine, Search, Star, UserRound, X } from "lucide-react";
 import { initials } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import { canPublish } from "@/lib/types";
@@ -348,50 +348,49 @@ export function Photo({ src, alt = "", className }: { src: string; alt?: string;
   return <img src={src} alt={alt} className={cx("object-cover", className)} />;
 }
 
-/* ---------- Barre d'onglets du bas (comme une app mobile) ---------- */
+/* ---------- Dock du bas : une capsule noire flottante, façon walkman ---------- */
 export function BottomNav() {
   const { user } = useSession();
   const path = usePathname() ?? "";
   const publisher = canPublish(user?.role);
   const space =
     user?.role === "restaurateur"
-      ? { href: "/dashboard", label: "Mon resto", icon: LayoutGrid }
+      ? { href: "/dashboard", label: "Mon resto", icon: <LayoutGrid className="size-[22px]" /> }
       : user?.role === "professionnel"
-        ? { href: "/moi", label: "Profil", icon: UserRound }
-        : user
-          ? { href: "/activite", label: "Activité", icon: Heart }
-          : { href: "/", label: "Accueil", icon: Home };
-  const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || (href === "/moi" && path.startsWith("/profil")));
+        ? { href: "/moi", label: "Profil", icon: <UserRound className="size-[22px]" /> }
+        : null;
+  const isActive = (href: string) => path.startsWith(href) || (href === "/moi" && path.startsWith("/profil"));
+  const items: { href: string; label: string; icon: React.ReactNode }[] = [
+    { href: "/communaute", label: "Fil", icon: <Home className="size-[22px]" /> },
+    { href: "/recherche", label: "Chercher", icon: <Search className="size-[22px]" /> },
+    ...(space ? [space] : [{ href: "/scanner", label: "Scanner", icon: <ScanLine className="size-[22px]" /> }]),
+    user
+      ? { href: "/compte", label: "Moi", icon: <Avatar name={user.display_name} src={user.avatar_url} size={24} /> }
+      : { href: "/connexion", label: "Connexion", icon: <LogIn className="size-[22px]" /> },
+  ];
+  const left = items.slice(0, 2);
+  const right = items.slice(2);
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-sand/80 bg-paper/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(10px,env(safe-area-inset-bottom))] md:hidden"
       aria-label="Navigation principale"
     >
-      <div className={cx("mx-auto grid h-16 max-w-md items-center", publisher || !user ? "grid-cols-5" : "grid-cols-4")}>
-        <NavItem href="/communaute" label="Fil" active={isActive("/communaute")} icon={
-          <svg viewBox="0 0 24 24" className="size-[26px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
-        } />
-        <NavItem href={space.href} label={space.label} active={isActive(space.href)} icon={<space.icon className="size-[26px]" strokeWidth={2} />} />
-        {(publisher || !user) && (
-          <div className="grid place-items-center">
-            <Link
-              href={user ? "/communaute#publier" : "/inscription"}
-              className="grid h-11 w-14 place-items-center rounded-2xl bg-brand text-black transition active:scale-95"
-              aria-label={user ? "Publier" : "Créer un compte"}
-            >
-              <Plus className="size-6" strokeWidth={2.8} />
-            </Link>
-          </div>
+      <div className="mx-auto flex h-[62px] max-w-md items-center gap-1 rounded-[22px] bg-ink px-1.5 text-white shadow-[0_0_0_1.5px_#111,4px_4px_0_0_#ffd43b]">
+        {left.map((it) => (
+          <NavItem key={it.href} {...it} active={isActive(it.href)} />
+        ))}
+        {publisher && (
+          <Link
+            href="/communaute#publier"
+            aria-label="Publier"
+            className="grid size-12 shrink-0 place-items-center rounded-2xl bg-tomato text-black ring-2 ring-white transition active:scale-90"
+          >
+            <Plus className="size-6" strokeWidth={2.8} />
+          </Link>
         )}
-        <NavItem href="/scanner" label="Scanner" active={path.startsWith("/scanner")} icon={
-          <svg viewBox="0 0 24 24" className="size-[26px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10" /></svg>
-        } />
-        <NavItem
-          href="/compte"
-          label={user ? "Moi" : "Connexion"}
-          active={isActive("/compte")}
-          icon={user ? <Avatar name={user.display_name} src={user.avatar_url} size={28} /> : <LogIn className="size-[26px]" />}
-        />
+        {right.map((it) => (
+          <NavItem key={it.href} {...it} active={isActive(it.href)} />
+        ))}
       </div>
     </nav>
   );
@@ -402,16 +401,20 @@ function NavItem({ href, label, icon, active }: { href: string; label: string; i
       href={href}
       aria-label={label}
       aria-current={active ? "page" : undefined}
-      className={cx("flex h-full flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold transition", active ? "text-ink" : "text-ink/45")}
+      className={cx(
+        "relative flex h-[50px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-[10.5px] font-semibold transition",
+        active ? "text-tomato" : "text-white/60",
+      )}
     >
-      <motion.span
-        animate={{ scale: active ? 1.08 : 1 }}
-        transition={{ duration: 0.15, ease: "easeOut" }}
-        className={cx("grid place-items-center", active && "[&_svg]:stroke-[2.4]")}
-      >
-        {icon}
-      </motion.span>
-      {label}
+      {active && (
+        <motion.span
+          layoutId="dock-active"
+          transition={{ duration: 0.2, ease: "easeOut" }}
+          className="absolute inset-0 rounded-2xl bg-white/10"
+        />
+      )}
+      <span className="relative grid place-items-center">{icon}</span>
+      <span className="relative truncate">{label}</span>
     </Link>
   );
 }
@@ -433,7 +436,7 @@ export function TopBar({ right, title }: { right?: React.ReactNode; title?: stri
           {right}
           {path.startsWith("/communaute") && (
             <>
-              <Link href="/scanner" aria-label="Scanner un QR code" className="grid size-10 place-items-center rounded-full hover:bg-sand/60 md:hidden">
+              <Link href="/scanner" aria-label="Scanner un QR code" className="grid size-10 place-items-center rounded-full hover:bg-sand/60">
                 <ScanLine className="size-6" />
               </Link>
               <Link href="/activite" aria-label="Activité" className="relative grid size-10 place-items-center rounded-full hover:bg-sand/60">
@@ -444,6 +447,7 @@ export function TopBar({ right, title }: { right?: React.ReactNode; title?: stri
           )}
           <nav className="ml-1 hidden items-center gap-1 md:flex">
             <TopLink href="/communaute">Fil</TopLink>
+            <TopLink href="/recherche">Rechercher</TopLink>
             {user?.role === "professionnel" && <TopLink href="/moi">Mon profil</TopLink>}
             {user?.role === "restaurateur" && <TopLink href="/dashboard">Mon établissement</TopLink>}
             <TopLink href="/compte">{user ? "Compte" : "Se connecter"}</TopLink>
@@ -497,7 +501,7 @@ export function AppFrame({
     <>
       <DemoBanner />
       <TopBar right={right} title={title} />
-      <main className={cx("mx-auto pb-28 pt-4 md:pb-16", wide ? "max-w-6xl" : "max-w-xl", flush ? "px-0 sm:px-4" : "px-4")}>{children}</main>
+      <main className={cx("mx-auto pb-32 pt-4 md:pb-16", wide ? "max-w-6xl" : "max-w-xl", flush ? "px-0 sm:px-4" : "px-4")}>{children}</main>
       <BottomNav />
     </>
   );

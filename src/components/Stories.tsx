@@ -114,26 +114,23 @@ export function StoryRow({ me, people }: { me: Profile | null; people: Person[] 
 
   return (
     <>
-      <section aria-label="Stories" className="no-scrollbar flex gap-3.5 overflow-x-auto px-4 pb-3 pt-1">
+      <section aria-label="Stories" className="no-scrollbar flex gap-3 overflow-x-auto px-4 pb-4 pt-5">
         {publisher && (
-          <div className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
-            <span className="relative">
-              <button
-                onClick={() => (myIndex >= 0 ? setOpen(myIndex) : setComposer(true))}
-                aria-label={myIndex >= 0 ? "Voir ma story" : "Créer une story"}
-                className="grid transition active:scale-95"
-              >
-                <Avatar name={me!.display_name} src={me!.avatar_url} size={64} story={myIndex >= 0} seen={myIndex < 0} />
-              </button>
-              <button
-                onClick={() => setComposer(true)}
-                aria-label="Ajouter à ma story"
-                className="absolute -bottom-0.5 -right-0.5 grid size-6 place-items-center rounded-full bg-tomato text-black ring-[3px] ring-cream transition active:scale-90"
-              >
-                <Plus className="size-4" strokeWidth={3} />
-              </button>
-            </span>
-            <span className="w-full truncate text-center text-[11.5px] font-medium">Ma story</span>
+          <div className="relative shrink-0">
+            <button
+              onClick={() => (myIndex >= 0 ? setOpen(myIndex) : setComposer(true))}
+              aria-label={myIndex >= 0 ? "Voir ma story" : "Créer une story"}
+              className="block transition active:scale-95"
+            >
+              <Polaroid name="Ma story" avatarName={me!.display_name} avatar={me!.avatar_url} fresh={myIndex >= 0} tilt={-2} dashed={myIndex < 0} />
+            </button>
+            <button
+              onClick={() => setComposer(true)}
+              aria-label="Ajouter à ma story"
+              className="absolute -right-1.5 top-[62px] grid size-7 place-items-center rounded-full bg-tomato text-black ring-2 ring-ink transition active:scale-90"
+            >
+              <Plus className="size-4" strokeWidth={3} />
+            </button>
           </div>
         )}
         {groups.map((g, i) =>
@@ -142,17 +139,16 @@ export function StoryRow({ me, people }: { me: Profile | null; people: Person[] 
               key={g.key}
               onClick={() => setOpen(i)}
               aria-label={g.merci ? `Voir les mercis de ${g.name}` : `Voir la story de ${g.name}`}
-              className="flex w-[72px] shrink-0 flex-col items-center gap-1.5 transition active:scale-95"
+              className="block shrink-0 transition active:scale-95"
             >
-              <span className="relative">
-                <Avatar name={g.name} src={g.avatar} size={64} story seen={g.slides.every((s) => seen.includes(s.id))} />
-                {g.merci && (
-                  <span className="absolute -bottom-0.5 -right-0.5 grid size-6 place-items-center rounded-full bg-cream ring-[3px] ring-cream" aria-hidden>
-                    <HapicyMark plain className="size-5" />
-                  </span>
-                )}
-              </span>
-              <span className="w-full truncate text-center text-[11.5px] font-medium">{g.name}</span>
+              <Polaroid
+                name={g.name}
+                avatarName={g.name}
+                avatar={g.avatar}
+                fresh={!g.slides.every((s) => seen.includes(s.id))}
+                tilt={i % 3 === 0 ? 2 : i % 3 === 1 ? -1.5 : 1}
+                merci={!!g.merci}
+              />
             </button>
           ),
         )}
@@ -183,6 +179,45 @@ export function StoryRow({ me, people }: { me: Profile | null; people: Person[] 
         />
       )}
     </>
+  );
+}
+
+/** Une story = une petite photo instantanée. Le ruban jaune signale ce qui n'a pas encore été vu. */
+function Polaroid({
+  name,
+  avatarName,
+  avatar,
+  fresh,
+  tilt,
+  merci,
+  dashed,
+}: {
+  name: string;
+  avatarName: string;
+  avatar: string | null;
+  fresh: boolean;
+  tilt: number;
+  merci?: boolean;
+  dashed?: boolean;
+}) {
+  return (
+    <span
+      className={cx(
+        "relative flex w-[78px] flex-col items-center rounded-[10px] bg-paper px-1.5 pb-1.5 pt-1.5",
+        dashed ? "border-[1.5px] border-dashed border-ink/40" : "shadow-[0_0_0_1.5px_#111,2px_2px_0_0_#111]",
+        !fresh && !dashed && "opacity-60",
+      )}
+      style={{ transform: `rotate(${tilt}deg)` }}
+    >
+      {fresh && <span aria-hidden className="absolute -top-2 left-1/2 h-3.5 w-9 -translate-x-1/2 -rotate-3 bg-tomato/90 ring-1 ring-ink/20" />}
+      <span className="grid h-[66px] w-full place-items-center overflow-hidden rounded-md bg-cream">
+        <Avatar name={avatarName} src={avatar} size={48} />
+      </span>
+      <span className="mt-1 flex w-full items-center justify-center gap-0.5 truncate font-display text-[11.5px] font-bold">
+        {merci && <HapicyMark plain className="size-3 shrink-0" />}
+        <span className="truncate">{name}</span>
+      </span>
+    </span>
   );
 }
 

@@ -95,17 +95,30 @@ export function PostCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.25, ease: "easeOut", delay: Math.min(index, 3) * 0.04 }}
-      className="bg-paper sm:overflow-hidden sm:rounded-3xl sm:shadow-card"
+      className="mx-3 overflow-hidden rounded-3xl bg-paper shadow-card sm:mx-0"
     >
       <header className="flex items-center gap-3 px-4 py-3">
         <Avatar name={name} src={post.author.avatar_url} size={38} story={isPlace} />
         <div className="min-w-0 flex-1 leading-tight">
           <p className="flex items-center gap-1 truncate font-display text-[14.5px] font-bold">
-            <span className="truncate">{name}</span>
+            {post.establishment ? (
+              <Link href={`/etablissement/${post.establishment.id}`} className="truncate hover:underline">
+                {name}
+              </Link>
+            ) : (
+              <span className="truncate">{name}</span>
+            )}
             {isPlace && <BadgeCheck className="size-4 shrink-0 fill-tomato text-black" aria-label="Établissement" />}
             <span className="shrink-0 font-sans text-[13px] font-normal text-muted">· {timeAgo(post.created_at)}</span>
           </p>
-          {sub && <p className="truncate text-[12.5px] text-muted">{sub}</p>}
+          {sub &&
+            (post.establishment && !isPlace ? (
+              <Link href={`/etablissement/${post.establishment.id}`} className="block truncate text-[12.5px] text-muted hover:underline">
+                {sub}
+              </Link>
+            ) : (
+              <p className="truncate text-[12.5px] text-muted">{sub}</p>
+            ))}
         </div>
         <div className="relative">
           <button onClick={() => { setMenu(!menu); setConfirmDelete(false); }} className="grid size-10 place-items-center rounded-full hover:bg-cream" aria-label="Options">

@@ -20,9 +20,15 @@ export const DEMO_LOGIN: Record<string, string> = {
 export const DEMO_ESTABLISHMENTS: Establishment[] = [
   { id: "maison-lumiere", owner_id: "u-joseph", name: "Maison Lumière", city: "Toulouse", kind: "Bistrot" },
   { id: "petit-zinc", owner_id: "u-zinc", name: "Le Petit Zinc", city: "Bordeaux", kind: "Bar à vins" },
+  { id: "fournil-rose", owner_id: "u-fournil", name: "Le Fournil Rose", city: "Toulouse", kind: "Boulangerie" },
+  { id: "cafe-arcades", owner_id: "u-arcades", name: "Café des Arcades", city: "Lyon", kind: "Café" },
+  { id: "vinyle-co", owner_id: "u-vinyle", name: "Vinyle & Co", city: "Bordeaux", kind: "Boutique" },
 ];
 
 export const DEMO_EMPLOYEES: Employee[] = [
+  { id: "ines", establishment_id: "fournil-rose", profile_id: null, first_name: "Inès", last_name: "Morel", job_title: "Vendeuse", photo_url: null, active: true, started_at: "2024-09-01" },
+  { id: "malik", establishment_id: "cafe-arcades", profile_id: null, first_name: "Malik", last_name: "Haddad", job_title: "Barista", photo_url: null, active: true, started_at: "2023-05-15" },
+  { id: "jules", establishment_id: "vinyle-co", profile_id: null, first_name: "Jules", last_name: "Perrin", job_title: "Conseiller de vente", photo_url: null, active: true, started_at: "2025-03-01" },
   { id: "sofia", establishment_id: "maison-lumiere", profile_id: "u-sofia", first_name: "Sofia", last_name: "Martin", job_title: "Cheffe de rang", photo_url: null, active: true, started_at: "2023-03-01" },
   { id: "karim", establishment_id: "maison-lumiere", profile_id: null, first_name: "Karim", last_name: "Benali", job_title: "Barman", photo_url: null, active: true, started_at: "2024-01-15" },
   { id: "lea", establishment_id: "maison-lumiere", profile_id: null, first_name: "Léa", last_name: "Dubois", job_title: "Serveuse", photo_url: null, active: true, started_at: "2024-06-01" },
