@@ -93,6 +93,7 @@ Deno.serve(async (req) => {
         // Compte "recipient" seul : suffit pour recevoir les pourboires (paiements avec transfer_data[destination]).
         // Pas de configuration merchant, ni nom/email : une plateforme FR ne peut pas les envoyer sans account token.
         const acct = await stripeV2<AccountV2>("core/accounts", {
+          contact_email: u.user.email,
           // L'employé·e saisit son identité dans le formulaire Stripe.
           identity: { country: "fr" },
           dashboard: "express",
