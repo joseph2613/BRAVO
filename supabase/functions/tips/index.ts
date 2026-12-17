@@ -70,6 +70,13 @@ Deno.serve(async (req) => {
         .maybeSingle();
       const emp = (fb?.employee ?? null) as { id: string; first_name: string } | null;
       if (!fb || !emp || fb.tip_status !== "pending" || fb.tip_cents < 50) return json({ error: "Ce pourboire ne peut pas être payé" }, 400);
+      // Stripe Connect : si le/la salarié·e a activé ses virements, le pourboire lui est versé directement.
+      const { data: payout } = await admin
+        .from("employee_payouts")
+        .select("stripe_account_id, payouts_enabled")
+        .eq("employee_id", emp.id)
+        .maybeSingle();
+      const destination = payout?.payouts_enabled ? { "payment_intent_data[transfer_data][destination]": payout.stripe_account_id } : {};
       const s = await stripe<Session>("checkout/sessions", {
         mode: "payment",
         "managed_payments[enabled]": "false",
@@ -80,6 +87,7 @@ Deno.serve(async (req) => {
         "line_items[0][price_data][product_data][name]": `Pourboire pour ${emp.first_name}`,
         "metadata[feedback_id]": fb.id,
         "payment_intent_data[metadata][feedback_id]": fb.id,
+        ...destination,
         success_url: `${origin}/merci/${emp.id}?paiement={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/merci/${emp.id}?annule=1`,
       });

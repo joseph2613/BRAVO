@@ -9,6 +9,7 @@ import { MiniBars, QualityBars } from "@/components/Charts";
 import { ReviewCard } from "@/components/ReviewCard";
 import { QrBadge } from "@/components/QrBadge";
 import { PinsShelf, computePins } from "@/components/Pins";
+import { PayoutCard } from "@/components/PayoutCard";
 import { MediaImage } from "@/components/Media";
 import { Field } from "@/components/AuthCard";
 import { addCareerStep, getEmployee, listFeedbacks, listFollows, listPostsByAuthor, listPublicReviews, setFollow } from "@/lib/api";
@@ -184,6 +185,8 @@ export default function Profil({ id }: { id: string }) {
       </section>
 
       {/* ---------- Pourboires (visibles par l'employé seulement) ---------- */}
+      {isSelf && <PayoutCard />}
+
       {isSelf && (
         <section className="relative mt-6 overflow-hidden rounded-[28px] bg-night p-5 text-white shadow-float">
           <div className="relative flex items-center justify-between">

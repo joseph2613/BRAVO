@@ -20,7 +20,7 @@ export default function Moi() {
     if (loading) return;
     if (!user) return router.replace("/connexion");
     if (user.role !== "professionnel") return router.replace(homeFor(user.role));
-    getEmployeeForProfile(user.id).then((e) => (e ? router.replace(`/profil/${e.id}`) : setMissing(true)));
+    getEmployeeForProfile(user.id).then((e) => (e ? router.replace(`/profil/${e.id}${location.search}`) : setMissing(true)));
   }, [user, loading, router]);
 
   if (!missing) return <AppFrame><Spinner /></AppFrame>;

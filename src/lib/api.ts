@@ -886,3 +886,23 @@ export async function getPlace(id: string, me: string | null) {
   const posts = (await listPosts("pour-vous", me)).filter((p) => p.establishment?.id === id);
   return { place, team, reviews, posts };
 }
+
+/* ------------------------------------------------------------------ */
+/* Virements des pourboires (Stripe Connect, mode test)                 */
+/* ------------------------------------------------------------------ */
+export type PayoutStatus = { connected: boolean; payouts_enabled: boolean };
+
+async function connectFn<T>(action: string): Promise<T> {
+  const { data, error } = await sb().functions.invoke("connect", { body: { action, origin: location.origin } });
+  if (error) {
+    let msg = "Service de virement indisponible pour le moment";
+    try {
+      msg = ((await (error as { context?: Response }).context?.json()) as { error?: string })?.error ?? msg;
+    } catch {}
+    throw new Error(msg);
+  }
+  return data as T;
+}
+export const payoutStatus = () => connectFn<PayoutStatus>("status");
+export const payoutOnboardingUrl = async () => (await connectFn<{ url: string }>("onboard")).url;
+export const payoutDashboardUrl = async () => (await connectFn<{ url: string }>("dashboard")).url;

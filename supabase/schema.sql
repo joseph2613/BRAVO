@@ -389,3 +389,21 @@ create policy "photos deposees dans son dossier" on storage.objects for insert t
 drop policy if exists "photos supprimees par soi" on storage.objects;
 create policy "photos supprimees par soi" on storage.objects for delete to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
+-- Stripe Connect : compte de virement de chaque salarié.
+-- Table séparée : seuls les fonctions serveur (service_role) écrivent ; personne ne peut détourner le compte d'un salarié.
+create table if not exists public.employee_payouts (
+  employee_id uuid primary key references public.employees(id) on delete cascade,
+  stripe_account_id text not null unique,
+  payouts_enabled boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+alter table public.employee_payouts enable row level security;
+drop policy if exists "virements lus par le salarie ou son patron" on public.employee_payouts;
+create policy "virements lus par le salarie ou son patron" on public.employee_payouts for select to authenticated
+  using (
+    exists (
+      select 1 from public.employees e
+      where e.id = employee_id and (e.profile_id = auth.uid() or public.owns_establishment(e.establishment_id))
+    )
+  );
+-- Aucune politique insert/update/delete : seules les fonctions serveur (service_role) modifient cette table.
