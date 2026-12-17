@@ -36,6 +36,8 @@ Sans clés Supabase, l'application tourne en **mode démo** : données d'exemple
 4. Relancer `npm run dev`, créer un compte « Je gère un établissement ».
 5. Facultatif : coller `supabase/seed.sql` dans le SQL Editor pour avoir une équipe et des avis d'exemple.
 
+En production (Vercel), les deux mêmes variables vont dans Settings > Environment Variables, puis il faut redéployer : elles sont lues au moment de la construction du site. Dans Supabase, Authentication > URL Configuration > Site URL doit être l'adresse du site (sinon les liens de confirmation d'e-mail renvoient vers localhost).
+
 Aucune clé secrète n'est dans le code : tout passe par `.env.local` (ignoré par git).
 
 ## Ce qui reste à câbler
@@ -43,4 +45,4 @@ Aucune clé secrète n'est dans le code : tout passe par `.env.local` (ignoré p
 - **Paiement des pourboires (Stripe Connect, phase 5)** : aujourd'hui le montant est enregistré avec le statut `pending`, rien n'est débité.
 - **Photos de profil** : le champ existe (`photo_url`, `avatar_url`), l'écran pour les changer reste à faire.
 - **Modération des signalements** : ils sont enregistrés dans la table `reports`, l'écran d'administration reste à faire.
-- **Déploiement Vercel (phase 6)**.
+- **Déploiement Vercel** : fait (https://bravo-pz2o.vercel.app, déploiement automatique depuis `main`).
