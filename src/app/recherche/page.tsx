@@ -15,7 +15,14 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: "personnes", label: "Personnes" },
   { key: "publications", label: "Publications" },
 ];
-const CATEGORIES = ["Restaurant", "Bistrot", "Bar", "Café", "Boulangerie", "Boutique"];
+const CATEGORIES = [
+  "Restaurant",
+  "Bistrot",
+  "Bar",
+  "Café",
+  "Boulangerie",
+  "Boutique",
+];
 const RECENT_KEY = "hapicy-recent-search";
 
 function readRecent(): string[] {
@@ -50,7 +57,11 @@ export default function Recherche() {
     if (!term) return;
     const t = setTimeout(() => {
       search(term, user?.id ?? null).then(setRes);
-      history.replaceState(null, "", `/recherche?q=${encodeURIComponent(term)}`);
+      history.replaceState(
+        null,
+        "",
+        `/recherche?q=${encodeURIComponent(term)}`,
+      );
     }, 180);
     return () => clearTimeout(t);
   }, [q, user?.id]);
@@ -58,20 +69,26 @@ export default function Recherche() {
   function remember(term: string) {
     const t = term.trim();
     if (!t) return;
-    const next = [t, ...readRecent().filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 6);
+    const next = [
+      t,
+      ...readRecent().filter((x) => x.toLowerCase() !== t.toLowerCase()),
+    ].slice(0, 6);
     localStorage.setItem(RECENT_KEY, JSON.stringify(next));
     setRecent(next);
   }
 
   const cities = useMemo(() => {
     const m = new Map<string, number>();
-    for (const p of all?.places ?? []) if (p.city) m.set(p.city, (m.get(p.city) ?? 0) + 1);
+    for (const p of all?.places ?? [])
+      if (p.city) m.set(p.city, (m.get(p.city) ?? 0) + 1);
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, [all]);
 
   const term = q.trim();
   const show = (f: Filter) => filter === "tout" || filter === f;
-  const count = res ? res.places.length + res.people.length + res.posts.length : 0;
+  const count = res
+    ? res.places.length + res.people.length + res.posts.length
+    : 0;
 
   return (
     <AppFrame title="Rechercher">
@@ -99,7 +116,12 @@ export default function Recherche() {
             className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
           />
           {q && (
-            <button type="button" onClick={() => setQ("")} aria-label="Effacer" className="grid size-8 place-items-center rounded-full bg-cream">
+            <button
+              type="button"
+              onClick={() => setQ("")}
+              aria-label="Effacer"
+              className="grid size-8 place-items-center rounded-full bg-cream"
+            >
               <X className="size-4" />
             </button>
           )}
@@ -130,7 +152,9 @@ export default function Recherche() {
           {recent.length > 0 && (
             <section>
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-[17px] font-extrabold">Récemment</h2>
+                <h2 className="font-display text-[17px] font-extrabold">
+                  Récemment
+                </h2>
                 <button
                   onClick={() => {
                     localStorage.removeItem(RECENT_KEY);
@@ -144,7 +168,10 @@ export default function Recherche() {
               <ul className="mt-2 grid">
                 {recent.map((r) => (
                   <li key={r}>
-                    <button onClick={() => setQ(r)} className="flex min-h-11 w-full items-center gap-3 text-left text-[15px]">
+                    <button
+                      onClick={() => setQ(r)}
+                      className="flex min-h-11 w-full items-center gap-3 text-left text-[15px]"
+                    >
                       <Clock className="size-4 text-muted" /> {r}
                     </button>
                   </li>
@@ -153,27 +180,35 @@ export default function Recherche() {
             </section>
           )}
 
-          <section>
-            <h2 className="font-display text-[17px] font-extrabold">Par ville</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {cities.map(([c, n], i) => (
-                <button
-                  key={c}
-                  onClick={() => setQ(c)}
-                  className={cx(
-                    "inline-flex items-center gap-1.5 rounded-xl bg-paper px-3.5 py-2.5 font-display text-[14px] font-bold shadow-card transition active:scale-95",
-                    i % 2 ? "rotate-1" : "-rotate-1",
-                  )}
-                >
-                  <MapPin className="size-4" /> {c}
-                  <span className="rounded-md bg-tomato px-1.5 text-[11px] tabular-nums text-black">{n}</span>
-                </button>
-              ))}
-            </div>
-          </section>
+          {cities.length > 0 && (
+            <section>
+              <h2 className="font-display text-[17px] font-extrabold">
+                Par ville
+              </h2>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {cities.map(([c, n], i) => (
+                  <button
+                    key={c}
+                    onClick={() => setQ(c)}
+                    className={cx(
+                      "inline-flex items-center gap-1.5 rounded-xl bg-paper px-3.5 py-2.5 font-display text-[14px] font-bold shadow-card transition active:scale-95",
+                      i % 2 ? "rotate-1" : "-rotate-1",
+                    )}
+                  >
+                    <MapPin className="size-4" /> {c}
+                    <span className="rounded-md bg-tomato px-1.5 text-[11px] tabular-nums text-black">
+                      {n}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section>
-            <h2 className="font-display text-[17px] font-extrabold">Par type de lieu</h2>
+            <h2 className="font-display text-[17px] font-extrabold">
+              Par type de lieu
+            </h2>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {CATEGORIES.map((c) => (
                 <button
@@ -188,8 +223,19 @@ export default function Recherche() {
           </section>
 
           <section>
-            <h2 className="font-display text-[17px] font-extrabold">Tous les lieux</h2>
-            {!all ? <Spinner /> : <PlaceList places={all.places} />}
+            <h2 className="font-display text-[17px] font-extrabold">
+              Tous les lieux
+            </h2>
+            {!all ? (
+              <Spinner />
+            ) : all.places.length === 0 ? (
+              <p className="mt-2 rounded-2xl border border-dashed border-sand p-5 text-center text-pretty text-muted">
+                Aucun lieu pour l&apos;instant. Les établissements apparaîtront
+                ici dès leur inscription.
+              </p>
+            ) : (
+              <PlaceList places={all.places} />
+            )}
           </section>
         </div>
       ) : !res ? (
@@ -197,9 +243,16 @@ export default function Recherche() {
       ) : count === 0 ? (
         <div className="px-6 py-14 text-center">
           <Search className="mx-auto size-10 text-muted" />
-          <h2 className="mt-3 text-balance font-display text-xl font-extrabold">Aucun résultat pour « {term} »</h2>
-          <p className="mt-1 text-pretty text-muted">Essayez une ville, un type de lieu ou un prénom.</p>
-          <button onClick={() => setQ("")} className="mt-5 rounded-2xl bg-ink px-5 py-3 font-display font-bold text-white shadow-[3px_3px_0_0_#ffd43b]">
+          <h2 className="mt-3 text-balance font-display text-xl font-extrabold">
+            Aucun résultat pour « {term} »
+          </h2>
+          <p className="mt-1 text-pretty text-muted">
+            Essayez une ville, un type de lieu ou un prénom.
+          </p>
+          <button
+            onClick={() => setQ("")}
+            className="mt-5 rounded-2xl bg-ink px-5 py-3 font-display font-bold text-white shadow-[3px_3px_0_0_#ffd43b]"
+          >
             Voir toutes les idées
           </button>
         </div>
@@ -207,18 +260,32 @@ export default function Recherche() {
         <div className="grid gap-6 pb-4">
           {show("lieux") && res.places.length > 0 && (
             <section>
-              <SectionTitle icon={Store} n={res.places.length}>Lieux</SectionTitle>
+              <SectionTitle icon={Store} n={res.places.length}>
+                Lieux
+              </SectionTitle>
               <PlaceList places={res.places} />
             </section>
           )}
           {show("personnes") && res.people.length > 0 && (
             <section>
-              <SectionTitle icon={UserRound} n={res.people.length}>Personnes</SectionTitle>
+              <SectionTitle icon={UserRound} n={res.people.length}>
+                Personnes
+              </SectionTitle>
               <ul className="mt-2 grid gap-2">
                 {res.people.map((p) => (
-                  <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-paper p-3 ring-1 ring-sand">
-                    <Link href={`/profil/${p.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                      <Avatar name={`${p.first_name} ${p.last_name ?? ""}`} src={p.photo_url} size={44} />
+                  <li
+                    key={p.id}
+                    className="flex items-center gap-3 rounded-2xl bg-paper p-3 ring-1 ring-sand"
+                  >
+                    <Link
+                      href={`/profil/${p.id}`}
+                      className="flex min-w-0 flex-1 items-center gap-3"
+                    >
+                      <Avatar
+                        name={`${p.first_name} ${p.last_name ?? ""}`}
+                        src={p.photo_url}
+                        size={44}
+                      />
                       <span className="min-w-0 leading-tight">
                         <span className="block truncate font-display text-[15px] font-bold">
                           {p.first_name} {p.last_name}
@@ -228,7 +295,10 @@ export default function Recherche() {
                         </span>
                       </span>
                     </Link>
-                    <Link href={`/merci/${p.id}`} className="shrink-0 rounded-xl bg-ink px-3 py-2 font-display text-[13px] font-bold text-white">
+                    <Link
+                      href={`/merci/${p.id}`}
+                      className="shrink-0 rounded-xl bg-ink px-3 py-2 font-display text-[13px] font-bold text-white"
+                    >
                       Merci
                     </Link>
                   </li>
@@ -238,13 +308,22 @@ export default function Recherche() {
           )}
           {show("publications") && res.posts.length > 0 && (
             <section>
-              <SectionTitle icon={Search} n={res.posts.length}>Publications</SectionTitle>
+              <SectionTitle icon={Search} n={res.posts.length}>
+                Publications
+              </SectionTitle>
               <ul className="mt-2 grid gap-2">
                 {res.posts.map((p) => (
                   <li key={p.id}>
-                    <Link href={`/communaute#post-${p.id}`} className="block rounded-2xl bg-paper p-3.5 ring-1 ring-sand">
-                      <p className="font-display text-[14px] font-bold">{p.establishment?.name ?? p.author.display_name}</p>
-                      <p className="mt-0.5 line-clamp-2 text-pretty text-[14px] text-ink/80">{p.body}</p>
+                    <Link
+                      href={`/communaute#post-${p.id}`}
+                      className="block rounded-2xl bg-paper p-3.5 ring-1 ring-sand"
+                    >
+                      <p className="font-display text-[14px] font-bold">
+                        {p.establishment?.name ?? p.author.display_name}
+                      </p>
+                      <p className="mt-0.5 line-clamp-2 text-pretty text-[14px] text-ink/80">
+                        {p.body}
+                      </p>
                     </Link>
                   </li>
                 ))}
@@ -257,11 +336,21 @@ export default function Recherche() {
   );
 }
 
-function SectionTitle({ icon: Icon, n, children }: { icon: typeof Search; n: number; children: React.ReactNode }) {
+function SectionTitle({
+  icon: Icon,
+  n,
+  children,
+}: {
+  icon: typeof Search;
+  n: number;
+  children: React.ReactNode;
+}) {
   return (
     <h2 className="flex items-center gap-2 font-display text-[17px] font-extrabold">
       <Icon className="size-4" /> {children}
-      <span className="text-[13px] font-semibold text-muted tabular-nums">{n}</span>
+      <span className="text-[13px] font-semibold text-muted tabular-nums">
+        {n}
+      </span>
     </h2>
   );
 }
