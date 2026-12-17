@@ -115,7 +115,6 @@ Deno.serve(async (req) => {
         use_case: {
           type: "account_onboarding",
           account_onboarding: {
-            configurations: ["recipient"],
             refresh_url: `${origin}/moi?virements=relancer`,
             return_url: `${origin}/moi?virements=retour`,
           },
