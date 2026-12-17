@@ -1,9 +1,17 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+// Adresse et clé PUBLIQUES du projet Supabase "hapicy" (faites pour être dans le navigateur :
+// la sécurité vient des règles RLS de la base). Les variables d'environnement, si présentes, passent avant.
+// Ne jamais mettre ici la clé "service_role" ni un mot de passe.
+const DEFAULT_URL = "https://artmlyymrpzcapzxcaia.supabase.co";
+const DEFAULT_ANON =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFydG1seXltcnB6Y2FwenhjYWlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MTA3MzMsImV4cCI6MjExMzA4NjczM30.EbVsgWbUvlQpVsV1XV7RGWvSV-9OyNTNYI4EkWKT-iw";
 
-/** true quand les clés Supabase sont présentes dans .env.local */
+const forceDemo = process.env.NEXT_PUBLIC_DEMO === "1";
+const url = forceDemo ? undefined : process.env.NEXT_PUBLIC_SUPABASE_URL || DEFAULT_URL;
+const anon = forceDemo ? undefined : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || DEFAULT_ANON;
+
+/** true quand Supabase est branché (mettre NEXT_PUBLIC_DEMO=1 pour forcer le mode démo) */
 export const hasSupabase = Boolean(url && anon);
 
 let client: SupabaseClient | null = null;

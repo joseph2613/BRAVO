@@ -2,7 +2,7 @@
 
 // Qui est connecté ? Fournit l'utilisateur courant à toutes les pages.
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { hasSupabase, sb } from "./supabase";
+import { hasSupabase, sb, siteUrl } from "./supabase";
 import { DEMO_LOGIN, DEMO_USERS } from "./demo-data";
 import { getProfile } from "./api";
 import type { Profile, Role } from "./types";
@@ -65,7 +65,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     const { data, error } = await sb().auth.signUp({
       email,
       password,
-      options: { data: { role, display_name: name } },
+      options: { data: { role, display_name: name }, emailRedirectTo: `${siteUrl()}/connexion` },
     });
     if (error) throw new Error(frenchAuthError(error.message));
     return { needsConfirm: !data.session };
