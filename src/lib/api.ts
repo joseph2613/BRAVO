@@ -218,7 +218,8 @@ export async function addCareerStep(step: Omit<CareerStep, "id">): Promise<Caree
 /* ------------------------------------------------------------------ */
 /* Retours clients                                                     */
 /* ------------------------------------------------------------------ */
-export async function submitFeedback(input: FeedbackInput): Promise<void> {
+/** Enregistre un merci et renvoie son identifiant (utile pour payer le pourboire ensuite). */
+export async function submitFeedback(input: FeedbackInput): Promise<string> {
   const clean = {
     ...input,
     message: input.message.trim() || null,
@@ -227,9 +228,10 @@ export async function submitFeedback(input: FeedbackInput): Promise<void> {
   if (!hasSupabase) {
     const emp = db().employees.find((e) => e.id === input.employee_id);
     if (!emp) throw new Error("Employé introuvable");
+    const id = uid();
     db().feedbacks.unshift({
       ...clean,
-      id: uid(),
+      id,
       establishment_id: emp.establishment_id,
       tip_status: clean.tip_cents ? "pending" : "none",
       hidden: false,
@@ -237,10 +239,44 @@ export async function submitFeedback(input: FeedbackInput): Promise<void> {
     });
     save();
     await wait(null);
-    return;
+    return id;
   }
-  // Pas de .select() : un client anonyme peut déposer un retour mais pas le relire.
-  check(await sb().from("feedbacks").insert({ ...clean, establishment_id: "00000000-0000-0000-0000-000000000000" }));
+  // Pas de .select() : un client anonyme peut déposer un retour mais pas le relire. L'identifiant est créé ici.
+  const id = crypto.randomUUID();
+  check(await sb().from("feedbacks").insert({ ...clean, id, establishment_id: "00000000-0000-0000-0000-000000000000" }));
+  return id;
+}
+
+/** Paiement par carte (Stripe, mode test) disponible sur ce site ? */
+export async function paymentsAvailable(): Promise<boolean> {
+  if (!hasSupabase) return false;
+  try {
+    const r = await fetch("/api/checkout", { cache: "no-store" });
+    return r.ok && ((await r.json()) as { enabled: boolean }).enabled;
+  } catch {
+    return false;
+  }
+}
+
+/** Ouvre la page de paiement Stripe pour ce pourboire. */
+export async function startTipPayment(feedbackId: string): Promise<string> {
+  const r = await fetch("/api/checkout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ feedbackId }),
+  });
+  const j = (await r.json()) as { url?: string; error?: string };
+  if (!r.ok || !j.url) throw new Error(j.error ?? "Paiement impossible pour le moment");
+  return j.url;
+}
+
+export async function confirmTipPayment(sessionId: string): Promise<{ paid: boolean; amount: number | null }> {
+  const r = await fetch("/api/checkout/confirm", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sessionId }),
+  });
+  return r.json();
 }
 
 /** Retours visibles par l'employé lui-même ou son patron (protégé par RLS). */

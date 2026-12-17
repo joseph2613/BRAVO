@@ -8,6 +8,7 @@ const DEFAULT_ANON =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFydG1seXltcnB6Y2FwenhjYWlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MTA3MzMsImV4cCI6MjExMzA4NjczM30.EbVsgWbUvlQpVsV1XV7RGWvSV-9OyNTNYI4EkWKT-iw";
 
 const forceDemo = process.env.NEXT_PUBLIC_DEMO === "1";
+export const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || DEFAULT_URL;
 const url = forceDemo ? undefined : process.env.NEXT_PUBLIC_SUPABASE_URL || DEFAULT_URL;
 const anon = forceDemo ? undefined : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || DEFAULT_ANON;
 

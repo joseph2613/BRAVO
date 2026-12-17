@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { EyeOff, Flag, Quote } from "lucide-react";
 import { Stars, cx } from "./ui";
-import { timeAgo } from "@/lib/format";
+import { euros, timeAgo } from "@/lib/format";
 import { qualityLabel, type Feedback, type PublicReview } from "@/lib/types";
 import { report, setFeedbackHidden } from "@/lib/api";
 
@@ -49,6 +49,17 @@ export function ReviewCard({
           <span className={cx("rounded-full px-2 py-0.5 font-semibold", full.public_consent ? "bg-sage text-moss" : "bg-cream text-muted")}>
             {full.public_consent ? "Public (accord du client)" : "Privé"}
           </span>
+          {full.tip_cents > 0 && (
+            <span
+              className={cx(
+                "rounded-full px-2 py-0.5 font-semibold tabular-nums",
+                full.tip_status === "paid" ? "bg-tomato text-black" : "bg-cream text-muted",
+              )}
+            >
+              Pourboire {euros(full.tip_cents, full.tip_cents % 100 !== 0)} ·{" "}
+              {full.tip_status === "paid" ? "payé" : full.tip_status === "failed" ? "échoué" : "non payé"}
+            </span>
+          )}
           {hidden && <span className="rounded-full bg-blush px-2 py-0.5 font-semibold text-ink">Masqué</span>}
           <span className="ml-auto flex gap-1">
             {canHide && (

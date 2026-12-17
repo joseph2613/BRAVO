@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Award, Check, Hand, Lightbulb, Lock, Smile, Star, Zap } from "lucide-react";
 import { Avatar, BackButton, Burst, Button, Logo, Spinner, cx } from "@/components/ui";
-import { getEmployee, submitFeedback } from "@/lib/api";
+import { confirmTipPayment, getEmployee, paymentsAvailable, startTipPayment, submitFeedback } from "@/lib/api";
 import { euros } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import { qualityColor } from "@/lib/colors";
@@ -26,6 +26,28 @@ export default function Merci({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [payments, setPayments] = useState(false);
+  const [paidCents, setPaidCents] = useState<number | null>(null);
+
+  // Paiement par carte disponible ? Et retour depuis la page de paiement Stripe.
+  useEffect(() => {
+    paymentsAvailable().then(setPayments);
+    const q = new URLSearchParams(location.search);
+    const session = q.get("paiement");
+    if (session) {
+      history.replaceState(null, "", location.pathname);
+      confirmTipPayment(session)
+        .then((r) => {
+          if (r.paid) setPaidCents(r.amount ?? 0);
+          setDone(true);
+        })
+        .catch(() => setDone(true));
+    } else if (q.get("annule")) {
+      history.replaceState(null, "", location.pathname);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- message affiché au retour d'un paiement annulé
+      setError("Paiement annulé : votre note et votre message sont bien enregistrés, sans pourboire.");
+    }
+  }, []);
 
   useEffect(() => {
     getEmployee(id)
@@ -55,15 +77,21 @@ export default function Merci({ id }: { id: string }) {
     setBusy(true);
     setError(null);
     try {
-      await submitFeedback({
+      const cents = Math.min(Math.max(tipCents, 0), 50000);
+      const feedbackId = await submitFeedback({
         employee_id: emp!.id,
         rating,
         qualities,
         message,
         client_name: clientName,
-        tip_cents: Math.min(Math.max(tipCents, 0), 50000),
+        tip_cents: cents,
         public_consent: canShare && consent,
       });
+      if (payments && cents >= 50) {
+        // Direction la page de paiement sécurisée de Stripe (mode test : aucune vraie carte débitée).
+        location.href = await startTipPayment(feedbackId);
+        return;
+      }
       setDone(true);
       window.scrollTo({ top: 0 });
     } catch (e) {
@@ -90,14 +118,18 @@ export default function Merci({ id }: { id: string }) {
             <h1 className="font-display text-[56px] font-extrabold leading-none tracking-tight">Merci !</h1>
             <p className="mt-4 text-[18px] font-medium leading-snug text-white/80">
               {emp.first_name} va recevoir votre merci
-              {tipCents > 0 && (
+              {(paidCents ?? tipCents) > 0 && (
                 <>
-                  {" "}et votre pourboire de <b>{euros(tipCents, tipCents % 100 !== 0)}</b>
+                  {" "}et votre pourboire de <b>{euros(paidCents ?? tipCents, (paidCents ?? tipCents) % 100 !== 0)}</b>
                 </>
               )}
               .
             </p>
-            {tipCents > 0 && (
+            {paidCents !== null ? (
+              <p className="mx-auto mt-4 max-w-xs rounded-2xl bg-white/10 px-4 py-3 text-[13px] text-white/80">
+                Paiement reçu. Mode test : aucune vraie carte n&apos;a été débitée.
+              </p>
+            ) : tipCents > 0 && (
               <p className="mx-auto mt-4 max-w-xs rounded-2xl bg-white/10 px-4 py-3 text-[13px] text-white/80">
                 {demo
                   ? "Démo : aucun paiement n'est effectué."
@@ -243,7 +275,7 @@ export default function Merci({ id }: { id: string }) {
               ))}
             </div>
             <p className="mt-4 flex items-center justify-center gap-1.5 text-[12px] text-muted">
-              <Lock className="size-3.5" /> Paiement par carte via Stripe (bientôt)
+              <Lock className="size-3.5" /> {payments ? "Paiement sécurisé par Stripe (mode test)" : "Paiement par carte via Stripe (bientôt)"}
             </p>
           </section>
 
@@ -289,12 +321,14 @@ export default function Merci({ id }: { id: string }) {
         <div className="mx-auto max-w-md">
           <Button variant="dark" className="h-14 w-full rounded-2xl text-[16px]" disabled={!rating || busy} onClick={send}>
             {busy ? (
-              "Envoi…"
+              payments && tipCents >= 50 ? "Ouverture du paiement…" : "Envoi…"
             ) : !rating ? (
               "Choisissez une note pour continuer"
             ) : (
               <>
-                <Burst className="size-5 text-coral" /> Envoyer mon merci{tipCents > 0 ? ` · ${euros(tipCents, tipCents % 100 !== 0)}` : ""}
+                <Burst className="size-5 text-coral" />{" "}
+                {payments && tipCents >= 50 ? "Envoyer et payer" : "Envoyer mon merci"}
+                {tipCents > 0 ? ` · ${euros(tipCents, tipCents % 100 !== 0)}` : ""}
               </>
             )}
           </Button>
