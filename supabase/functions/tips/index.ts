@@ -72,6 +72,7 @@ Deno.serve(async (req) => {
       if (!fb || !emp || fb.tip_status !== "pending" || fb.tip_cents < 50) return json({ error: "Ce pourboire ne peut pas être payé" }, 400);
       const s = await stripe<Session>("checkout/sessions", {
         mode: "payment",
+        "managed_payments[enabled]": "false",
         locale: "fr",
         "line_items[0][quantity]": 1,
         "line_items[0][price_data][currency]": "eur",
