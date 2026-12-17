@@ -1,7 +1,7 @@
 // Toutes les lectures / écritures de données passent par ce fichier.
 // - Avec Supabase configuré : vraies requêtes (protégées par les règles RLS).
 // - Sans Supabase : "mode démo", les données d'exemple sont gardées dans le navigateur.
-import { hasSupabase, sb } from "./supabase";
+import { hasSupabase, sb, supabaseAnonKey, supabaseUrl } from "./supabase";
 import {
   DEMO_CAREER,
   DEMO_COMMENTS,
@@ -247,11 +247,20 @@ export async function submitFeedback(input: FeedbackInput): Promise<string> {
   return id;
 }
 
+/* Pourboires par carte : fonction "tips" hébergée chez Supabase (les clés secrètes restent là-bas). */
+function tipsFn(init?: RequestInit) {
+  return fetch(`${supabaseUrl}/functions/v1/tips`, {
+    ...init,
+    headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${supabaseAnonKey}`, "Content-Type": "application/json" },
+    cache: "no-store",
+  });
+}
+
 /** Paiement par carte (Stripe, mode test) disponible sur ce site ? */
 export async function paymentsAvailable(): Promise<boolean> {
   if (!hasSupabase) return false;
   try {
-    const r = await fetch("/api/checkout", { cache: "no-store" });
+    const r = await tipsFn();
     return r.ok && ((await r.json()) as { enabled: boolean }).enabled;
   } catch {
     return false;
@@ -260,22 +269,14 @@ export async function paymentsAvailable(): Promise<boolean> {
 
 /** Ouvre la page de paiement Stripe pour ce pourboire. */
 export async function startTipPayment(feedbackId: string): Promise<string> {
-  const r = await fetch("/api/checkout", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ feedbackId }),
-  });
+  const r = await tipsFn({ method: "POST", body: JSON.stringify({ action: "checkout", feedbackId, origin: location.origin }) });
   const j = (await r.json()) as { url?: string; error?: string };
   if (!r.ok || !j.url) throw new Error(j.error ?? "Paiement impossible pour le moment");
   return j.url;
 }
 
 export async function confirmTipPayment(sessionId: string): Promise<{ paid: boolean; amount: number | null }> {
-  const r = await fetch("/api/checkout/confirm", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sessionId }),
-  });
+  const r = await tipsFn({ method: "POST", body: JSON.stringify({ action: "confirm", sessionId }) });
   return r.json();
 }
 

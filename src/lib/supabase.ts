@@ -9,6 +9,7 @@ const DEFAULT_ANON =
 
 const forceDemo = process.env.NEXT_PUBLIC_DEMO === "1";
 export const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || DEFAULT_URL;
+export const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || DEFAULT_ANON;
 const url = forceDemo ? undefined : process.env.NEXT_PUBLIC_SUPABASE_URL || DEFAULT_URL;
 const anon = forceDemo ? undefined : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || DEFAULT_ANON;
 
